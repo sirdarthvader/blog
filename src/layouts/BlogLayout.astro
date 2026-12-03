@@ -100,7 +100,7 @@ const structuredData = [
         )}
         {storyNavigation && <a href="/blog" class="back-link back-link--secondary">Writing</a>}
       </div>
-      <div style="font-family: ui-monospace, monospace; font-size: 0.875rem; color: var(--text-nav); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+      <div class="post-dates" style="font-family: ui-monospace, monospace; font-size: 0.875rem; color: var(--text-nav); margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem;">
         <FormattedDate date={publishedAt} />
         {updatedAt && (
           <>
@@ -133,6 +133,11 @@ const structuredData = [
 </BaseLayout>
 
 <style>
+  .post-dates span,
+  .post-dates :global(time) {
+    white-space: nowrap;
+  }
+
   .back-links {
     align-items: baseline;
     display: flex;

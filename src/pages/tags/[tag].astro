@@ -54,7 +54,7 @@ const sortedItems = [...items].sort((a, b) => {
 });
 ---
 
-<BaseLayout title={`#${tag}`} description={`Writing, notes, and projects tagged ${tag}.`}>
+<BaseLayout title={`#${tag}`} description={`Writing, notes, and projects tagged ${tag}.`} noindex>
   <header style="margin-bottom: 2.5rem;">
     <a href="/tags" class="back-link">← Tags</a>
     <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">#{tag}</h1>

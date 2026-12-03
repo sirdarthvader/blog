@@ -141,13 +141,17 @@ const structuredDataItems = [baseStructuredData, ...extraStructuredDataItems];
     <link rel="alternate" type="application/rss+xml" title="Ashish Nandan Singh — Blog" href="/rss.xml" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" />
     {structuredDataItems.map((item) => (
       <script type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
     <Analytics />
   </head>
   <body>
-    <main class:list={['site-shell', wide && 'site-shell-wide']}>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <main id="content" class:list={['site-shell', wide && 'site-shell-wide']}>
       {!isHome && (
         <nav class="site-nav" aria-label="Primary navigation">
           <a class="site-mark" href="/" aria-label="Ashish Nandan Singh home">

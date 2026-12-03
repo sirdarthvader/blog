@@ -25,7 +25,7 @@ const posts = selectedTag
   <header style="margin-bottom: 2.5rem;">
     <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">Writing</h1>
     <p style="color: var(--text-nav); font-size: 0.9375rem;">
-      {allPosts.length} {allPosts.length === 1 ? 'article' : 'articles'} and {stories.length} {stories.length === 1 ? 'story' : 'stories'} on development, research, and ideas.
+      {allPosts.length} {allPosts.length === 1 ? 'article' : 'articles'}{stories.length > 0 && ` and ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}`} on development, research, and ideas.
     </p>
   </header>
 

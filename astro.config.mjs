@@ -10,5 +10,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      // Tag pages are thin lists; keep them out of search results.
+      filter: (page) => !new URL(page).pathname.startsWith('/tags/'),
+    }),
+  ],
 });

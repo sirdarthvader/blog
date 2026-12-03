@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist." noindex>
+  <h1 style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem; color: var(--text-heading);">
+    Page not found
+  </h1>
+  <p style="margin-bottom: 1.5rem; line-height: 1.75;">
+    This page does not exist, or it has moved.
+  </p>
+  <p style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <a href="/">Home</a>
+    <a href="/blog">Writing</a>
+    <a href="/notes">Notes</a>
+    <a href="/projects">Projects</a>
+  </p>
+</BaseLayout>
