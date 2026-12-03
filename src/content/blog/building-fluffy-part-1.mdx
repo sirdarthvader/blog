@@ -1,302 +1,303 @@
 ---
 title: "Building Fluffy, Part 1: The Smallest Useful React Framework"
-description: "Fluffy is a learning-focused React framework. Phase 1 builds the first complete slice: scaffolding, file-based routing, server rendering, hydration, testing, and release automation."
+description: "Fluffy is a tiny React framework, named after my dog, that I'm building to learn how frameworks like Next.js work underneath. Part 1 covers routing, server rendering and hydration."
 publishedAt: 2026-09-20
+updatedAt: 2026-12-04
 tags: ["react", "frameworks", "systems", "engineering"]
 draft: false
 ---
 
-Most side projects do not die because the code is impossible.
+Fluffy is a tiny React framework I'm building to learn how frameworks like Next.js work underneath. It's named after my dog. I build web apps on Next.js every day, and most of what the framework does happens out of sight: a file turns into a route, the server sends HTML, and the browser somehow takes that HTML over. I wanted to build each of those pieces myself, small enough that the whole thing can be read in one sitting. On npm the packages are published as `fluffy-ts`.
 
-They die because the project never becomes small enough to finish.
+Phase 1 is small on purpose. It answers one question:
 
-Fluffy had that smell when I came back to it. It had the shape of a framework repo: a pnpm workspace, separate packages, Changesets, a CLI package, a core package, and a scaffolder. But it did not yet have a clear proof. It did not answer the one question every learning project has to answer:
+> What has to happen for a file in `src/pages` to become server-rendered HTML, and then come alive in the browser?
 
-What is this trying to teach?
+The answer is a few hundred lines of TypeScript. The rest of this post follows one request through them, in the order the request hits them. If you've used Next.js and wondered what "SSR" and "hydration" actually do, this is the version with nothing hidden.
 
-The answer I settled on was deliberately smaller than "build a React framework." Fluffy should demonstrate how file-based routing, server rendering, and browser hydration fit together. Not image optimization. Not React Server Components. Not deployment adapters. Not a plugin system.
+## What Phase 1 does, and what it doesn't
 
-Just the smallest vertical slice that makes a framework feel real.
-
-That became Phase 1.
-
-By the end of this phase, a developer can scaffold a Fluffy app, run `fluffy dev`, create a page in `src/pages`, see it render on the server, and watch the browser hydrate the same component.
-
-This post is the story of building that slice, including the turns that did not survive unchanged.
-
-## The Thesis Had To Get Smaller
-
-"Build a React framework" sounds exciting until you try to use it as a plan.
-
-It does not tell you what belongs in the first milestone. It does not tell you where to stop. It does not tell you which hard problems are central to the project and which ones are only attractive distractions.
-
-So the first real decision was not technical. It was editorial:
-
-> Fluffy demonstrates how a React framework stitches together file-based routing, server rendering, and browser hydration, using Vite as the build and development substrate.
-
-That sentence did a lot of work.
-
-It made routing, SSR, and hydration the center of the project. It also made several tempting things explicitly out of scope: static generation, React Server Components, image optimization, API routes, nested layouts, deployment adapters, and custom bundling.
-
-Everything Next.js does is not a roadmap. It is a trap.
-
-The point of Fluffy is not to prove I can make a worse version of a production framework. The point is to pull apart the concepts that production frameworks bundle together and make the connection between them visible.
-
-## From Scratch Is A Boundary
-
-There is a romantic version of "from scratch" that turns every learning project into a compiler project.
-
-Want to understand frameworks? First write a bundler. Then a dev server. Then a transpiler. Then a plugin system. Then maybe, if the project survives long enough, write the framework part.
-
-That is not the boundary I wanted.
-
-Fluffy owns the framework layer:
-
-- file-based routing conventions
-- route discovery
-- server rendering orchestration
-- browser hydration
-- CLI commands
-- app scaffolding
-- documentation and release cadence
-
-Fluffy does not own the platform plumbing:
-
-- bundling
-- TypeScript transformation
-- hot module replacement
-- package installation
-- React rendering internals
-- production hosting infrastructure
-
-Vite owns bundling and development middleware. React and React DOM own rendering. Node and Express are acceptable server plumbing while the framework interface is still taking shape.
-
-This is not cheating. It is focus.
-
-If the goal is to understand how frameworks stitch routing, SSR, and hydration together, writing a bundler first would bury the interesting part under unrelated complexity.
-
-From scratch is not a purity contest. It is a boundary.
-
-## One Vertical Slice Beats Ten Half Features
-
-Phase 1 had one user-visible promise:
-
-1. Scaffold an app with `create-fluffy-app`.
-2. Start it with `fluffy dev`.
-3. Add a page in `src/pages`.
-4. See that page render on the server.
-5. See the same page hydrate in the browser.
-
-That is not a long feature list, but it is a complete path.
-
-This matters more than it sounds. A framework does not become understandable by having many disconnected features. It becomes understandable when one complete request can be followed end to end.
-
-For Fluffy, that path looks like this:
-
-```txt
-src/pages/index.tsx
-        |
-        v
-route discovery
-        |
-        v
-request "/" -> route match -> Vite SSR load -> renderToString
-        |
-        v
-HTML + /@fluffy/client-entry
-        |
-        v
-browser imports same page -> hydrateRoot(...)
-```
-
-That diagram is the whole phase.
-
-Everything else exists to make that path real enough for someone else to try.
-
-## The Package Shape
-
-The project kept the package split it already had:
-
-- `@fluffy/core` contains the framework runtime, routing, SSR, hydration, and dev server.
-- `@fluffy/cli` contains developer commands such as `fluffy dev`.
-- `create-fluffy-app` scaffolds a new app.
-- `examples/minimal` is the first downstream consumer.
-
-That last one is important.
-
-The example app is not a cute demo folder. It is the first app that has to live with Fluffy's public contract. If the core package changes, the example app should feel it. If the CLI breaks, the example app should fail. If hydration stops being wired correctly, the example app should expose that.
-
-A framework contract is imaginary until an app consumes it.
-
-## Route Files Become Routes
-
-The first framework job is discovery.
-
-Fluffy walks the app's `src/pages` directory and turns files into route records. `src/pages/index.tsx` becomes `/`. A nested `index` file maps to the folder path. Dynamic segments such as `[id]` become `:id`, and catch-all segments become `*`.
-
-In Phase 1, this route record is intentionally small. It needs the URL path, the server-side component path, the browser import path, and a flag that notices whether the page exports `getServerProps`.
-
-That last flag is a seed for Phase 2. Phase 1 records it, but does not execute server data yet.
-
-This is a useful pattern for learning projects: leave yourself a named next step without letting it hijack the current milestone.
-
-## The Server Loads The Page
-
-Once a request arrives, the dev server generates the route manifest, matches the request path, and asks Vite to load the matched page module for SSR.
-
-That Vite detail is doing a lot for us. It means the framework can load TypeScript and TSX page files in development without owning the transformation pipeline. Fluffy can focus on the framework decision:
-
-What page does this URL mean, and how do we render it?
-
-The renderer is deliberately boring. It expects the page module to default export a React component. If it does, Fluffy calls `renderToString` and gets HTML back. If it does not, the route is invalid.
-
-That HTML then gets wrapped in a minimal document:
-
-```html
-<div id="root">...</div>
-<script type="module" src="/@fluffy/client-entry"></script>
-```
-
-That is the server half of the contract. The browser half still has to pick up the same page instead of replacing it with a different app.
-
-## Hydration Is The Other Half Of SSR
-
-Server rendering is easy to explain badly.
-
-It is tempting to say "the server sends HTML" and stop there. But that is only half of what a React framework has to do.
-
-The browser has to load the matching page module and hydrate the existing HTML with the same component. If the server and browser disagree about the page, the whole abstraction breaks.
-
-Fluffy handles this in development with a Vite virtual module at `/@fluffy/client-entry`. The server generates that module from the current route manifest. In the browser, it uses `import.meta.glob` to make the app's page files importable, matches `window.location.pathname`, finds the same page module, and calls `hydrateRoot`.
-
-This is the moment Phase 1 starts to feel like a framework instead of a server that returns strings.
-
-The same convention is now visible in both places:
-
-- the server uses page files to choose what HTML to send
-- the browser uses page files to choose what component to hydrate
-
-That shared convention is the beginning of the framework.
-
-## The CLI Became Part Of The Teaching Surface
-
-The early CLI could have been a thin command parser. For Phase 1, it only needed `fluffy dev` and a `--port` flag. That is small enough that almost anything would work.
-
-But a framework CLI is not only about parsing flags. It is also about feedback.
-
-We used Clack so the command feels like a modern developer tool. When the dev server starts, the CLI shows progress, reports the URL, and warns if the requested port was busy.
-
-The port behavior is a good example of framework UX hiding in a small detail.
-
-The first pass could have failed when the requested port was taken. That would have been simple, and also annoying. The better Phase 1 behavior is:
-
-1. Try the requested port.
-2. If it is busy, try the next one.
-3. Keep going until a free port is found.
-4. Tell the developer which port was actually used.
-
-There is still a real TODO here. If the port is busy because the same app is already running, maybe the CLI should reuse that server instead of starting another one. That is a sharper behavior question for later.
-
-For now, the framework removes a little friction without pretending the problem is fully solved.
-
-Framework DX is the accumulation of tiny decisions that remove friction.
-
-## The Example App Replaced Temporary Confidence
-
-Testing a framework with a temporary folder is useful for the first hour.
-
-After that, it starts to lie.
-
-A temporary smoke app proves that something worked once. A permanent example app proves that the public contract still works after the next change.
-
-So `examples/minimal` became part of the repo shape. The smoke test builds the framework packages, starts the example app through the CLI, requests the root page, checks that server-rendered HTML is present, checks that the hydration script exists, and checks that the generated client entry calls `hydrateRoot` and imports the page module.
-
-That is not exhaustive. It does not need to be.
-
-For Phase 1, the smoke test protects the one thing the phase claims to have built: the route, SSR, and hydration pipeline.
-
-## The Source Tree And Package Boundary Are Different Things
-
-One of the less glamorous turns was package output.
-
-The source tree should stay pleasant for maintainers. TypeScript imports should be readable. Package code should be organized by the framework's internal shape.
-
-The published package has a different job. It has to give consumers valid JavaScript, types, and exports that work from a clean install.
-
-That is where `tsup` became the boundary.
-
-Fluffy can write TypeScript internally, then publish built output from `dist`. Package fields such as `main`, `module`, `types`, and `exports` point consumers at that built output instead of leaking the source tree as the package interface.
-
-This also exposed a CI lesson. Local typecheck passed at one point because built `dist` folders existed on my machine. GitHub Actions started from a clean checkout and failed because those artifacts were not there.
-
-The fix was not to trust local state. It was to make the build graph honest: dependency packages have to build before dependents typecheck against them.
-
-Clean CI is a better teacher than a warm local machine.
-
-## Tooling Took A Turn
-
-The linting and formatting setup also changed shape.
-
-The first version was conventional: ESLint plus Prettier. That would have been fine. But for this project, the better fit was Oxlint plus Prettier.
-
-Prettier owns formatting. Oxlint owns fast lint checks. The commands are intentionally plain:
+You can try it:
 
 ```sh
-pnpm format:check
-pnpm lint
-pnpm fix
+pnpm create @fluffy-ts/app my-app
+cd my-app
+pnpm install
+pnpm dev
 ```
 
-`pnpm fix` formats first and then applies autofixable lint changes.
+Phase 1 gives you:
 
-There is no custom linting ecosystem here. There does not need to be one yet. Phase 1 needed fast hygiene, not a tooling cathedral.
+- a `fluffy dev` command
+- pages made from files in `src/pages`
+- every page rendered to HTML on the server
+- the same page hydrated in the browser
 
-This is one of the themes I want to keep repeating through the project: use the amount of machinery that matches the phase.
+It doesn't have production builds (it's a dev server only), data loading, layouts, client-side navigation, or API routes. Those come in later phases, or never.
 
-## Release Automation Is Part Of The Contract
+I lean on existing tools for everything that isn't the framework part. Vite compiles TypeScript and JSX, serves modules, and handles hot reload. React renders. Express receives requests. Fluffy is the glue between them.
 
-It feels early to care about releases in a learning framework.
+## The whole trip in one picture
 
-It is not.
+```txt
+src/pages/about.tsx
+   │  1. route discovery: file path → URL "/about"
+   ▼
+GET /about
+   │  2. match the URL, load the page through Vite, renderToString
+   ▼
+   │  3. wrap the HTML in a document with one script tag
+   ▼
+<div id="root">…</div> + <script src="/@fluffy-ts/client-entry">
+   │  4. the browser loads a generated entry and finds the same page
+   ▼
+hydrateRoot(#root, <About />)   ← same component, now interactive
+```
 
-If the point of the project is to teach in public, the reader should be able to try the thing you are writing about. "Clone my branch and good luck" is not a useful contract.
+The rest of the post goes through those four steps in order.
 
-So Phase 1 includes Changesets, CI checks, package versioning, and npm publishing. The private example app is ignored by Changesets because it is not a package to publish. The release workflow verifies the work, creates version commits, publishes packages, and pushes release tags.
+## 1. Files become routes
 
-There was also a real release-flow decision hiding in the details.
+`generateRoutes` walks `src/pages` and turns every `.js`, `.jsx`, `.ts` or `.tsx` file into a route record. The URL comes from the file path:
 
-Publishing directly from a workflow can leave you in an awkward state if npm succeeds but pushing the version commit fails. The safer shape is to push the version commit first, then let the next workflow run publish from the already-versioned `main`.
+```txt
+src/pages/index.tsx           →  /
+src/pages/about.tsx           →  /about
+src/pages/blog/index.tsx      →  /blog
+src/pages/blog/[slug].tsx     →  /blog/:slug
+src/pages/docs/[...rest].tsx  →  /docs/*
+```
 
-That way, if npm publishing fails, `main` still contains the version bump. Fix the token or registry problem, rerun publishing, and the repo still knows what version it is trying to release.
+The conversion is a handful of string replacements:
 
-A learning framework still needs a real release path.
+```ts
+function convertToRoutePath(filePath: string): string {
+  const withoutExtension = toPosixPath(filePath).replace(/\.(t|j)sx?$/, "");
+  const withoutIndex =
+    withoutExtension === "index" ? "" : withoutExtension.replace(/\/index$/, "");
 
-## What Phase 1 Proves
+  const routePath = withoutIndex
+    .replace(/\[\.\.\.(.*?)\]/g, "*")
+    .replace(/\[(.*?)\]/g, ":$1");
 
-Phase 1 does not make Fluffy production-ready.
+  return routePath ? `/${routePath}` : "/";
+}
+```
 
-That was never the point.
+Each route record holds four things:
 
-What it proves is smaller and more useful:
+```ts
+{
+  // the URL
+  path: "/about",
+  // where the server loads the page from
+  component: "/abs/path/src/pages/about.tsx",
+  // where the browser loads the page from
+  clientPath: "/src/pages/about.tsx",
+  // does the page export getServerProps?
+  isSSR: false,
+}
+```
 
-- there is a thesis
-- there is a roadmap
-- there is a package split
-- there is a working app
-- there is a dev server
-- there is file-based route discovery
-- there is server-rendered HTML
-- there is browser hydration
-- there is a smoke test
-- there is CI
-- there is a release path
+The two file paths are the interesting part. The server reads files from disk, so it needs an absolute path. The browser asks Vite for files by URL, so it needs a path from the app root. It's the same file with two addresses. Keep `clientPath` in mind, because it comes back in step 4.
 
-That is enough for a first phase.
+`isSSR` is a regex check for `export const getServerProps` or `export async function getServerProps`. Phase 1 records it and does nothing with it. It's a placeholder for data loading in Phase 2.
 
-More importantly, it gives the next phase somewhere solid to stand.
+Two details turned out to matter.
 
-Phase 2 is where the framework starts learning about data. A route that can render is interesting. A route that can load server data, serialize it safely, and hydrate without refetching is where framework design gets sharper.
+**Routes are rebuilt on every request.** The dev server calls `generateRoutes` inside the request handler, not once at startup. Add a file to `src/pages`, refresh the browser, and the page is there without a restart. Walking a folder on every request would be wasteful in production. For a dev server with a handful of pages, it's a good trade.
 
-That is the next slice.
+**The sort order has a bug.** Routes are sorted deepest first, and the first match wins. That makes `/blog/:slug` win over `/`. It doesn't help when two routes have the same depth. I tested this with `about.tsx` and `[id].tsx` side by side. Both are one segment deep, so the tie goes to whichever file the folder listing returns first. `[` sorts before `a`, so `/about` rendered the `[id]` page. Static routes should beat dynamic ones at the same depth. That fix is on the list for Phase 2.
 
-Not everything. Just the next thing that teaches something real.
+## 2. The server finds and renders the page
+
+The dev server is Express with Vite mounted as middleware. Here is the request handler, with error handling trimmed:
+
+```ts
+app.use(vite.middlewares);
+
+app.get("*", async (req, res) => {
+  const routes = generateRoutes(pagesDir, appRoot);
+  const route = matchRoute(req.path, routes);
+
+  if (!route) {
+    res.status(404).send("Not found");
+    return;
+  }
+
+  const pageModule = await vite.ssrLoadModule(route.component);
+  const { html } = await renderFluffyTsApp(pageModule, route);
+  const document = await renderDocument(req.originalUrl, html, vite);
+
+  res.status(200).setHeader("Content-Type", "text/html").end(document);
+});
+```
+
+The order of those two `app` calls matters. Vite's middleware runs first, so requests for source files and Vite's own modules (`/src/pages/about.tsx`, `/@vite/client`) are answered by Vite. A request for a page URL like `/about` isn't something Vite serves, so it falls through to Fluffy's handler.
+
+Matching turns each route path into a regex. `:slug` becomes `[^/]+` (exactly one segment) and `*` becomes `.*` (anything). So `/blog/:slug` becomes `^/blog/[^/]+$`. The regex only says yes or no. It doesn't capture the slug, so the page never learns its params yet.
+
+`vite.ssrLoadModule` is what keeps this short. The page is a `.tsx` file, and Node can't import TSX. Vite compiles it on the fly and returns the module, the same way it does for the browser. Fluffy never touches a compiler.
+
+The renderer takes the module's default export, checks that it's a function, and calls `renderToString`:
+
+```ts
+const Page = pageModule.default;
+
+if (typeof Page !== "function") {
+  throw new Error(`Route ${route.path} must default export a React component.`);
+}
+
+return { html: renderToString(React.createElement(Page as ComponentType)) };
+```
+
+That is the whole page contract in Phase 1: **default export a component.** No props and no data.
+
+If anything throws, the handler calls `vite.ssrFixStacktrace(error)`. That rewrites the stack trace to point at your `.tsx` lines instead of Vite's compiled output. Then it returns the error as a 500 page.
+
+## 3. The HTML document
+
+The rendered HTML goes into a minimal document:
+
+```html
+<div id="root">${appHtml}</div>
+<script type="module" src="/@fluffy-ts/client-entry"></script>
+```
+
+Then the document goes through `vite.transformIndexHtml`, a step that's easy to miss. Here's what the example app actually sends, trimmed:
+
+```html
+<head>
+  <script type="module">
+    import RefreshRuntime from "/@react-refresh"
+    RefreshRuntime.injectIntoGlobalHook(window)
+    ...
+  </script>
+  <script type="module" src="/@vite/client"></script>
+  ...
+</head>
+<body>
+  <div id="root"><main><h1>fluffy-ts Example App</h1><p>...</p></main></div>
+  <script type="module" src="/@fluffy-ts/client-entry"></script>
+</body>
+```
+
+Fluffy didn't write those first two scripts. `transformIndexHtml` added them. `/@vite/client` connects the page to Vite's hot-reload server. The React Refresh block lets components update in place when you save a file, and the React plugin expects it to be on the page before any component loads.
+
+At this point the browser has real HTML, and you can see the page before any JavaScript runs. But the click handlers and state don't exist yet. It's a picture of the app, not the app.
+
+## 4. The browser entry that isn't a file
+
+Look at the script tag again: `/@fluffy-ts/client-entry`. There's no such file anywhere. Fluffy generates it with a small Vite plugin:
+
+```ts
+{
+  name: "fluffy-ts-client-entry",
+  resolveId(id) {
+    if (id === "/@fluffy-ts/client-entry") {
+      return "\0fluffy-ts/client-entry";
+    }
+  },
+  load(id) {
+    if (id === "\0fluffy-ts/client-entry") {
+      return createClientEntry(generateRoutes(pagesDir, appRoot));
+    }
+  },
+}
+```
+
+`resolveId` claims the URL. The `\0` prefix is a Vite and Rollup convention for a virtual module: an ID that isn't a real path, which other plugins leave alone. `load` returns the module's source code as a string, built from the same route list the server uses.
+
+Here's what the browser receives for the example app after Vite has processed it, trimmed:
+
+```js
+import * as __vite_glob_0_0 from "/src/pages/index.tsx";
+
+const modules = Object.assign({ "/src/pages/index.tsx": __vite_glob_0_0 });
+const routes = [{ "path": "/", "clientPath": "/src/pages/index.tsx" }];
+
+const route = matchRoute(window.location.pathname);
+const pageModule = route ? modules[route.clientPath] : null;
+const Page = pageModule && pageModule.default;
+
+hydrateRoot(document.getElementById("root"), React.createElement(Page));
+```
+
+Three things are going on.
+
+1. **`import.meta.glob` became real imports.** The generated source contains `import.meta.glob("/src/pages/**/*.{js,jsx,ts,tsx}", { eager: true })`. Vite expands that into one import per page file, keyed by its path.
+2. **The route list is pasted in as JSON.** The browser gets the same routes the server matched against, and runs the same regex matching on `window.location.pathname`.
+3. **`clientPath` is the handshake.** The glob keys are paths like `/src/pages/index.tsx`, and `clientPath` is the same string. That's how the browser gets from "this URL" to "this module", and ends up with the same component the server rendered.
+
+Then comes `hydrateRoot`. `createRoot` builds the DOM from scratch. `hydrateRoot` instead renders the component in the browser and compares the result with the HTML already inside `#root`. Where they match, React keeps the existing DOM and attaches event handlers to it. That's hydration: the picture becomes the app.
+
+### Watching hydration work, and break
+
+To check that this was more than theory, I added a counter page to the example app:
+
+```tsx
+import { useState } from "react";
+
+export default function Counter() {
+  const [n, setN] = useState(0);
+  return <button onClick={() => setN(n + 1)}>clicked {n}</button>;
+}
+```
+
+The server sent `<button>clicked <!-- -->0</button>`. The `<!-- -->` is React marking where one text node ends and the next begins, so hydration can line them up. The button only started counting once the client entry had run.
+
+Then I broke it on purpose:
+
+```tsx
+export default function Clock() {
+  return <p>Rendered at {Math.random()}</p>;
+}
+```
+
+The server and the browser each picked a different number, so the browser's render didn't match the HTML. React 19 reported it in the console: "Hydration failed because the server rendered HTML didn't match the client", followed by a diff of the two numbers. It then threw away the server HTML for that part of the page and rendered it again in the browser.
+
+That's the rule hydration depends on: **the same component with the same inputs has to render the same output in both places.** Phase 1 passes no props at all, so the only ways to break it are randomness, the current time, or code that checks `typeof window`. Phase 2 adds server data, and then giving both sides the same data becomes the main problem.
+
+## The gaps I know about
+
+Phase 1 works, but it's rough. Writing the gaps down keeps me honest about what comes next.
+
+- **Every page ships with every page.** `eager: true` puts every page module into the client entry. Visit `/` and the browser downloads `/about` too. That's fine with three pages and bad with thirty. The fix is to import lazily and load only the matched page.
+- **The browser ignores the `pagesDir` option.** The server reads `config.pagesDir`, but the generated glob is hard-coded to `/src/pages`. Change one without the other and hydration can't find the page.
+- **Routes are matched by two copies of the same code.** `routeToRegex` lives in the server, and again as a string inside the generated entry. They agree today because I copied one into the other.
+- **Same-depth routes collide**, as described in step 1.
+- **Params are matched and dropped.** `/blog/:slug` matches, but the page never receives the slug.
+- **It's dev only.** There's no `fluffy build` or production server yet.
+- **There are leftovers.** `router.tsx` and `route-config.ts` come from an earlier prototype that used React Router, and nothing imports them. The scaffolder's TypeScript, Tailwind, ESLint and Prettier choices only change `package.json` so far, not any config files.
+
+## The parts around the framework
+
+The framework itself is small. A surprising amount of Phase 1 went into making it usable by someone other than me.
+
+**The CLI.** `fluffy dev` reads `--port` (default 3000), starts the server, and prints the URL using Clack. If the port is taken, it tries the next one until it finds a free port, and tells you which one it used. Vite's hot-reload connection runs on the dev port plus 10,000, so two Fluffy apps on 3000 and 3001 don't fight over it. A code comment holds an open question: if the port is busy because this same app is already running, should the CLI point you at it instead of starting a second copy? I haven't decided.
+
+**The example app.** `examples/minimal` is a real app inside the repo that uses the framework packages through the workspace. The smoke test builds the packages, starts the example through the real CLI on a free port, and checks four things:
+
+1. the HTML contains the page's `<h1>`
+2. the HTML contains the `/@fluffy-ts/client-entry` script
+3. the generated entry calls `hydrateRoot`
+4. the generated entry imports `/src/pages/index.tsx`
+
+It checks strings, not behaviour. It proves the pieces are wired together, but not that hydration succeeded in a real browser. Now that there's a mismatch case worth catching, a browser test is a good addition for Phase 2.
+
+**Clean builds.** The packages are written in TypeScript and published as built JavaScript from `dist`, using tsup. Early on, typecheck passed on my machine and failed in GitHub Actions. My machine had old `dist` folders lying around. CI started from a clean checkout, so `@fluffy-ts/cli` was type-checked against a `@fluffy-ts/core` that hadn't been built yet. The fix was one line in the task graph: build dependencies before type-checking the packages that use them.
+
+**Releases.** Changesets manages the versions, and GitHub Actions publishes them in two passes on `main`:
+
+1. A push that includes changeset files runs format, lint, typecheck and the smoke test. Then it bumps the versions and pushes a "Version packages" commit back to `main`.
+2. That push starts the workflow again. This time there are no changesets left, so it publishes to npm, pushes git tags, and creates GitHub releases.
+
+Two decisions make this work. First, the version commit is pushed *before* publishing. If an npm publish fails, `main` is already on the new version, so I fix the problem, re-run, and nothing is out of sync. Second, the push uses a GitHub App token instead of the default `GITHUB_TOKEN`. That's partly because `main` is a protected branch. It's also because GitHub doesn't start new workflow runs from pushes made with the default token, so step 2 would never happen.
+
+Publishing uses npm trusted publishing, so there's no npm token stored in the repo. npm checks that the publish comes from this repository's GitHub Actions run and attaches provenance to the package.
+
+## Next: data
+
+Phase 2 is about data. A page will be able to export `getServerProps`. The server will run it with the URL params and put the result into the HTML. The browser will then hydrate with that same data instead of fetching it again.
+
+That's where the `isSSR` flag and the dropped params get used. It's also where the hydration rule from the experiment above, same inputs on both sides, turns into the whole design problem.
