@@ -14,9 +14,10 @@ interface Props {
   updatedAt?: Date;
   tags: string[];
   storyNavigation?: StoryNavigation;
+  ogImage?: string;
 }
 
-const { title, seoTitle, description, publishedAt, updatedAt, tags, storyNavigation } = Astro.props;
+const { title, seoTitle, description, publishedAt, updatedAt, tags, storyNavigation, ogImage } = Astro.props;
 const siteUrl = Astro.site ?? 'https://promax.dev';
 const pageUrl = new URL(Astro.url.pathname, siteUrl).toString();
 const storyUrl = storyNavigation
@@ -89,6 +90,7 @@ const structuredData = [
   updatedAt={updatedAt}
   tags={tags}
   structuredData={structuredData}
+  ogImage={ogImage}
 >
   <article>
     <header style="margin-bottom: 2.5rem;">

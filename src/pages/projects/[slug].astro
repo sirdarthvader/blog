@@ -16,7 +16,7 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 ---
 
-<BaseLayout title={project.data.title} description={project.data.description}>
+<BaseLayout title={project.data.title} description={project.data.description} ogImage={`/og/projects/${project.id}.png`}>
   <article>
     <header class="mb-10">
       <a href="/projects" class="back-link">

@@ -27,6 +27,7 @@ const storyNavigation = getStoryNavigation(allPosts, post);
   updatedAt={post.data.updatedAt}
   tags={post.data.tags}
   storyNavigation={storyNavigation}
+  ogImage={`/og/blog/${post.id}.png`}
 >
   <Content />
 </BlogLayout>
