@@ -46,35 +46,30 @@ const mediumArticles = [
       <h1>Ashish Nandan Singh</h1>
 
       <section class="section bio" aria-label="Biography">
-        <p>
-          I am a professional key presser: I write programs for a living, while
-          I learn and teach to actually live. 
+        <p class="lead">
+          <span>I am a professional key presser.</span>
+          <span>I write programs for a living, and I learn and teach to actually live.</span>
         </p>
 
         <p>
-        This is my <mark>diary</mark> on the internet
-          for things I am trying to understand. 
+          This site is my <mark>diary</mark> for things I'm trying to
+          understand. I learn from <mark>first principles</mark>: I start from
+          the basic problem, build up slowly, and only trust an abstraction once
+          I've seen what it hides.
         </p>
 
         <p>
-          I like learning from <mark>first principles</mark>: start with the
-          basic problem, build the idea slowly, and only then accept the
-          abstraction.
-        </p>
-
-        <p>
-          Most of the writing starts with programming, but the curiosity is
-          wider than that: <mark>mathematics</mark>, <mark>physics</mark>,
-          systems, tools, and anything else that feels worth taking apart
-          carefully.
-        </p>
-
-        <p>
-          At
-          <a href="https://www.cvent.com" target="_blank" rel="noopener noreferrer">Cvent</a>,
+          Right now that's mostly frameworks. At
+          <a href="https://www.cvent.com" target="_blank" rel="noopener noreferrer">Cvent</a>
           I work on an <mark>internal framework</mark> for building web apps
-          with <mark>Next.js</mark>, <mark>Nx</mark> build tooling, and
-          <mark>AWS CDK</mark> for cloud and infrastructure.
+          with <mark>Next.js</mark>, <mark>Nx</mark> and <mark>AWS CDK</mark>.
+          At home I'm building Fluffy, a small React framework named after my
+          dog, to see how tools like Next.js work underneath.
+        </p>
+
+        <p>
+          The curiosity doesn't stop at code: <mark>mathematics</mark> and
+          <mark>physics</mark> get the same treatment.
         </p>
       </section>
 
@@ -293,6 +288,10 @@ const mediumArticles = [
     .blog-link {
       grid-template-columns: 1fr;
       gap: 0.15rem;
+    }
+
+    .lead span {
+      display: block;
     }
   }
 </style>
