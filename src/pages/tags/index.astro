@@ -23,7 +23,7 @@ const tags = [...tagCounts.entries()]
   .sort((a, b) => a.tag.localeCompare(b.tag));
 ---
 
-<BaseLayout title="Tags" description="Browse writing, notes, and projects by topic.">
+<BaseLayout title="Tags" description="Browse writing, notes, and projects by topic." noindex>
   <HomeBackLink />
   <header style="margin-bottom: 2.5rem;">
     <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">Tags</h1>
@@ -34,7 +34,7 @@ const tags = [...tagCounts.entries()]
 
   <div class="tag-grid">
     {tags.map(({ tag, count }) => (
-      <a href={`/tags/${encodeURIComponent(tag)}`} class="tag-card">
+      <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-card">
         <span>#{tag}</span>
         <small>{count} {count === 1 ? 'item' : 'items'}</small>
       </a>

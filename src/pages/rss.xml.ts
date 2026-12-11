@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: 'Ashish Nandan Singh — Writing',
-    description: 'Articles on frontend platform engineering, systems, and ideas.',
+    description: 'Articles on platform engineering, systems, and ideas.',
     site: context.site!,
     items: posts.map((post) => ({
       title: post.data.title,

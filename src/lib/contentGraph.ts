@@ -76,7 +76,7 @@ export function getStoryGraph(posts: BlogPost[], storyId: string): StoryGraph {
     id: storyId,
     title: getStoryTitle(sourcePosts, storyId),
     description: getStoryDescription(sourcePosts),
-    href: `/stories/${storyId}`,
+    href: `/stories/${storyId}/`,
     posts: storyPosts,
     chapterCount: storyPosts.filter((post) => post.role === 'chapter').length,
     updatedAt: getLatestDate(storyPosts),
@@ -128,7 +128,7 @@ function toStoryPost(post: BlogPost): StoryPost {
     updatedAt: post.data.updatedAt,
     order: post.data.story?.order ?? 999,
     role: post.data.story?.role ?? 'chapter',
-    href: `/blog/${post.id}`,
+    href: `/blog/${post.id}/`,
   };
 }
 

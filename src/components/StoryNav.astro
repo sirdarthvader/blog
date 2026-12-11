@@ -12,7 +12,7 @@ const isHub = current.role === 'hub';
 
 <aside class="story-nav" aria-label={`${story.title} story navigation`}>
   <div class="story-nav__meta">
-    <a href={`/stories/${story.id}`} class="story-nav__story">{story.title}</a>
+    <a href={`/stories/${story.id}/`} class="story-nav__story">{story.title}</a>
     <span>{isHub ? 'Hub' : `Part ${current.order}`}</span>
   </div>
 

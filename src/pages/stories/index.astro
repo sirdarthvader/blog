@@ -10,7 +10,7 @@ const posts = await getCollection('blog', ({ data }) => showDrafts || !data.draf
 const stories = getAllStories(posts)
   .sort((a, b) => (b.updatedAt?.valueOf() ?? 0) - (a.updatedAt?.valueOf() ?? 0));
 const siteUrl = Astro.site ?? 'https://promax.dev';
-const pageUrl = new URL('/stories', siteUrl).toString();
+const pageUrl = new URL('/stories/', siteUrl).toString();
 const structuredData = [
   {
     '@context': 'https://schema.org',

@@ -20,7 +20,7 @@ const posts = selectedTag
   : allPosts.filter((p) => !p.data.story);
 ---
 
-<BaseLayout title="Writing" description="Articles on development, research, and ideas." noindex={Boolean(selectedTag)}>
+<BaseLayout title="Writing" description="Long-form writing on how web frameworks, build tools and systems work underneath, explained from first principles and backed by real code." noindex={Boolean(selectedTag)}>
   <HomeBackLink />
   <header style="margin-bottom: 2.5rem;">
     <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">Writing</h1>
@@ -32,14 +32,14 @@ const posts = selectedTag
   {allTags.length > 0 && (
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;">
       <a
-        href="/blog"
+        href="/blog/"
         style={`font-family: ui-monospace, monospace; font-size: 0.75rem; text-decoration: none; color: ${!selectedTag ? 'var(--text-heading)' : 'var(--text-nav)'};`}
       >
         all
       </a>
       {allTags.map((tag) => (
         <a
-          href={`/tags/${encodeURIComponent(tag)}`}
+          href={`/tags/${encodeURIComponent(tag)}/`}
           style={`font-family: ui-monospace, monospace; font-size: 0.75rem; text-decoration: none; color: ${selectedTag === tag ? 'var(--text-heading)' : 'var(--text-nav)'};`}
         >
           #{tag}
@@ -52,7 +52,7 @@ const posts = selectedTag
     <section class="blog-section" aria-labelledby="stories-heading">
       <div class="section-heading-row">
         <h2 id="stories-heading">Stories</h2>
-        <a href="/stories">All Stories</a>
+        <a href="/stories/">All Stories</a>
       </div>
       <div class="blog-list">
         {stories.map((story) => (

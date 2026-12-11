@@ -20,11 +20,11 @@ const { title, description, publishedAt, slug, story } = Astro.props;
 
 <article>
   {story && (
-    <a href={`/stories/${story.id}`} class="story-label">
+    <a href={`/stories/${story.id}/`} class="story-label">
       {story.role === 'hub' ? story.title : `Part ${story.order} of ${story.title}`}
     </a>
   )}
-  <a href={`/blog/${slug}`} style="text-decoration: none;">
+  <a href={`/blog/${slug}/`} style="text-decoration: none;">
     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem;">
       <h2 style="font-weight: 500; font-size: 1rem; line-height: 1.5; color: var(--text-heading);" class="post-title">
         {title}

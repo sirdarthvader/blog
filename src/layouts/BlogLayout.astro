@@ -62,7 +62,7 @@ const structuredData = [
         '@type': 'ListItem',
         position: 1,
         name: 'Writing',
-        item: new URL('/blog', siteUrl).toString(),
+        item: new URL('/blog/', siteUrl).toString(),
       },
       ...(storyNavigation ? [{
         '@type': 'ListItem',
@@ -98,9 +98,9 @@ const structuredData = [
         {storyNavigation ? (
           <a href={storyNavigation.story.href} class="back-link">← {storyNavigation.story.title}</a>
         ) : (
-          <a href="/blog" class="back-link">← Writing</a>
+          <a href="/blog/" class="back-link">← Writing</a>
         )}
-        {storyNavigation && <a href="/blog" class="back-link back-link--secondary">Writing</a>}
+        {storyNavigation && <a href="/blog/" class="back-link back-link--secondary">Writing</a>}
       </div>
       <div class="post-dates" style="font-family: ui-monospace, monospace; font-size: 0.875rem; color: var(--text-nav); margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem;">
         <FormattedDate date={publishedAt} />

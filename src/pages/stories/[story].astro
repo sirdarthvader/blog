@@ -52,7 +52,7 @@ const structuredData = [
         '@type': 'ListItem',
         position: 1,
         name: 'Stories',
-        item: new URL('/stories', siteUrl).toString(),
+        item: new URL('/stories/', siteUrl).toString(),
       },
       {
         '@type': 'ListItem',
@@ -78,8 +78,8 @@ function relationLabel(type: 'parent' | 'depends-on' | 'related') {
   structuredData={structuredData}
 >
   <div class="back-links">
-    <a href="/stories">← Stories</a>
-    <a href="/blog">Writing</a>
+    <a href="/stories/">← Stories</a>
+    <a href="/blog/">Writing</a>
   </div>
 
   <header class="story-hero">

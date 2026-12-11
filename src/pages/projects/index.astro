@@ -15,7 +15,7 @@ const filtered = selectedTag
   : projects;
 ---
 
-<BaseLayout title="Projects" description="Things I've built." noindex={Boolean(selectedTag)}>
+<BaseLayout title="Projects" description="Things I build to understand how software works, including fluffy-ts, a small React framework for learning routing, SSR and hydration." noindex={Boolean(selectedTag)}>
   <HomeBackLink />
   <header style="margin-bottom: 2.5rem;">
     <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">Projects</h1>
@@ -27,14 +27,14 @@ const filtered = selectedTag
   {allTags.length > 0 && (
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;">
       <a
-        href="/projects"
+        href="/projects/"
         style={`font-family: ui-monospace, monospace; font-size: 0.75rem; text-decoration: none; color: ${!selectedTag ? '#f8dc48' : 'var(--text-nav)'};`}
       >
         all
       </a>
       {allTags.map((tag) => (
         <a
-          href={`/tags/${encodeURIComponent(tag)}`}
+          href={`/tags/${encodeURIComponent(tag)}/`}
           style={`font-family: ui-monospace, monospace; font-size: 0.75rem; text-decoration: none; color: ${selectedTag === tag ? '#f8dc48' : 'var(--text-nav)'};`}
         >
           #{tag}

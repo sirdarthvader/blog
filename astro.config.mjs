@@ -7,6 +7,8 @@ import sitemap from "@astrojs/sitemap";
 // https://astro.build/config
 export default defineConfig({
   site: "https://promax.dev",
+  // Pages are served as folders (/blog/), so links and canonicals always end in a slash.
+  trailingSlash: "always",
   vite: {
     plugins: [tailwindcss()],
   },
@@ -14,7 +16,12 @@ export default defineConfig({
     mdx(),
     sitemap({
       // Tag pages are thin lists; keep them out of search results.
-      filter: (page) => !new URL(page).pathname.startsWith('/tags/'),
+      // The stories index is noindex while no stories are published: drop that
+      // check when the first story goes live.
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return !pathname.startsWith('/tags/') && pathname !== '/stories/';
+      },
     }),
   ],
 });

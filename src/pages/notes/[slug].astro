@@ -20,7 +20,7 @@ const { Content } = await render(note);
 <BaseLayout title={note.data.title} description={note.data.description} ogImage={`/og/notes/${note.id}.png`}>
   <article>
     <header style="margin-bottom: 2.5rem;">
-      <a href="/notes" class="back-link">← Notes</a>
+      <a href="/notes/" class="back-link">← Notes</a>
       <div style="font-family: ui-monospace, monospace; font-size: 0.875rem; color: var(--text-nav); margin-bottom: 1rem;">
         Note{note.data.updatedAt && <> · Updated <FormattedDate date={note.data.updatedAt} /></>}
       </div>

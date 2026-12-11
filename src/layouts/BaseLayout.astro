@@ -1,4 +1,11 @@
 ---
+// STIX Two Text is served from this site rather than Google Fonts, so text
+// can render without waiting on a second domain.
+import '@fontsource/stix-two-text/400.css';
+import '@fontsource/stix-two-text/400-italic.css';
+import '@fontsource/stix-two-text/500.css';
+import '@fontsource/stix-two-text/600.css';
+import '@fontsource/stix-two-text/700.css';
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
 import SiteMark from '../components/SiteMark.astro';
@@ -36,7 +43,7 @@ const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 const ogImageURL = ogImage ? new URL(ogImage, siteUrl) : new URL('/og-default.png', siteUrl);
 
 const pageTitle = seoTitle ?? title;
-const fullTitle = pageTitle === 'Home' ? 'Ashish Nandan Singh' : `${pageTitle} — Ashish Nandan Singh`;
+const fullTitle = pageTitle === 'Home' ? 'Ashish Nandan Singh — Platform R&D Engineer' : `${pageTitle} — Ashish Nandan Singh`;
 const isHome = Astro.url.pathname === '/';
 const personId = new URL('/#person', siteUrl).href;
 const websiteId = new URL('/#website', siteUrl).href;
@@ -55,7 +62,7 @@ const baseStructuredData = {
       '@id': personId,
       name: 'Ashish Nandan Singh',
       url: new URL('/', siteUrl).href,
-      jobTitle: 'Frontend Platform Engineer',
+      jobTitle: 'Platform R&D Engineer',
       sameAs: [
         'https://github.com/sirdarthvader',
         'https://linkedin.com/in/ashish-nandan-singh',
@@ -66,7 +73,7 @@ const baseStructuredData = {
       '@id': websiteId,
       url: new URL('/', siteUrl).href,
       name: 'Ashish Nandan Singh',
-      description: 'Writing on frontend platform engineering, software systems, and learning by building.',
+      description: 'Writing on platform engineering, software systems, and learning by building.',
       inLanguage: 'en',
       author: { '@id': personId },
     },
@@ -144,9 +151,6 @@ const structuredDataItems = [baseStructuredData, ...extraStructuredDataItems];
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" />
     {structuredDataItems.map((item) => (
       <script type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}

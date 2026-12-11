@@ -8,7 +8,7 @@ const notes = (await getCollection('notes', ({ data }) => showDrafts || !data.dr
   .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
 ---
 
-<BaseLayout title="Notes" description="Evergreen notes, working principles, and maps of ideas.">
+<BaseLayout title="Notes" description="Shorter working notes from what I am building: decisions, dead ends and small lessons, plus an archive of my older freeCodeCamp articles.">
   <HomeBackLink />
   <header style="margin-bottom: 2.5rem;">
     <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">Notes</h1>
@@ -20,7 +20,7 @@ const notes = (await getCollection('notes', ({ data }) => showDrafts || !data.dr
   <div style="display: flex; flex-direction: column; gap: 0;">
     {notes.map((note) => (
       <article style="padding: 1.15rem 0; border-bottom: 1px solid var(--border);">
-        <a href={`/notes/${note.id}`} style="text-decoration: none;">
+        <a href={`/notes/${note.id}/`} style="text-decoration: none;">
           <h2 style="font-weight: 500; font-size: 1rem; line-height: 1.5; color: var(--text-heading);" class="note-title">
             {note.data.title}
           </h2>
