@@ -1,0 +1,258 @@
+/* Node colours come from the Madhubani art on the homepage. */
+.site-graph .kind-blog { --node-color: #e7b84d; }
+.site-graph .kind-notes { --node-color: #69b36d; }
+.site-graph .kind-projects { --node-color: #d85d66; }
+.site-graph .kind-tag { --node-color: #6b83c4; }
+
+.site-graph-switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.site-graph-switch button {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  color: var(--text-nav);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+
+.site-graph-switch button[aria-pressed='true'] {
+  background: var(--code-bg);
+  color: var(--text-heading);
+}
+
+.site-graph-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .site-graph-layout {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    align-items: start;
+  }
+
+  .site-graph-side {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+.site-graph-canvas {
+  overflow: auto;
+  max-height: 80vh;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: radial-gradient(circle at center, #202020, var(--bg) 75%);
+}
+
+.site-graph-svg {
+  display: block;
+  max-width: none;
+  margin: 0 auto;
+}
+
+/* Edges draw themselves in: pathLength="1" makes one dash the full line. */
+.site-graph-edge {
+  fill: none;
+  stroke: #d8c9a8;
+  stroke-opacity: 0.32;
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: site-graph-draw 700ms ease-out forwards;
+  animation-delay: var(--delay);
+  transition: stroke-opacity 200ms;
+}
+
+.site-graph-edge-tag {
+  stroke: #6b83c4;
+  stroke-opacity: 0.2;
+  stroke-width: 1;
+}
+
+.site-graph-edge-story {
+  stroke: #e7b84d;
+  stroke-opacity: 0.45;
+  stroke-width: 1.8;
+}
+
+.site-graph-svg.has-active .site-graph-edge {
+  stroke-opacity: 0.05;
+}
+
+.site-graph-svg.has-active .site-graph-edge.is-lit {
+  stroke-opacity: 0.9;
+}
+
+.site-graph-node {
+  transition: opacity 200ms;
+}
+
+.site-graph-node a {
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.site-graph-node circle {
+  fill: var(--node-color);
+  stroke: var(--bg);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: site-graph-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: var(--delay);
+  transition: transform 200ms;
+}
+
+.site-graph-node.kind-tag circle {
+  fill: var(--bg);
+  stroke: var(--node-color);
+  stroke-width: 1.5;
+}
+
+.site-graph-node text {
+  fill: var(--text-copy);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  animation: site-graph-fade 600ms ease-out backwards;
+  animation-delay: calc(var(--delay) + 150ms);
+  transition: fill 200ms;
+}
+
+.site-graph-node.kind-tag text {
+  fill: #8ea2d8;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.site-graph-node a:hover circle,
+.site-graph-node.is-active circle {
+  transform: scale(1.4);
+}
+
+.site-graph-node a:focus-visible circle {
+  stroke: var(--text-heading);
+}
+
+.site-graph-node.is-active text {
+  fill: var(--text-heading);
+}
+
+.site-graph-svg.has-active .site-graph-node {
+  opacity: 0.15;
+}
+
+.site-graph-svg.has-active .site-graph-node.is-lit {
+  opacity: 1;
+}
+
+.site-graph-detail {
+  min-height: 8rem;
+  font-size: 0.9375rem;
+}
+
+.site-graph-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-nav);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.site-graph-title {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--text-heading);
+  font-weight: 500;
+}
+
+.site-graph-description,
+.site-graph-hint {
+  color: var(--text-copy);
+  line-height: 1.55;
+}
+
+.site-graph-hint {
+  color: var(--text-nav);
+}
+
+.site-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-nav);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.site-graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.site-graph-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--node-color);
+}
+
+.site-graph-dot.kind-tag {
+  background: transparent;
+  border: 1.5px solid var(--node-color);
+}
+
+.site-graph-line {
+  display: inline-block;
+  width: 1.1rem;
+  height: 0;
+  border-top: 2px solid #d8c9a8;
+}
+
+.site-graph-line.site-graph-edge-story {
+  border-top-color: #e7b84d;
+}
+
+@keyframes site-graph-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes site-graph-pop {
+  from { transform: scale(0); }
+}
+
+@keyframes site-graph-fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-graph-edge,
+  .site-graph-node circle,
+  .site-graph-node text {
+    animation: none;
+  }
+
+  .site-graph-edge {
+    stroke-dashoffset: 0;
+  }
+}

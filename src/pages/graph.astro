@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeBackLink from '../components/HomeBackLink.astro';
+import SiteGraph from '../components/SiteGraph.tsx';
+import { getCollection } from 'astro:content';
+import { buildSiteGraph, fromEntry } from '../lib/siteGraph';
+import { demoSources } from '../lib/graphDemoData';
+
+const showDrafts = import.meta.env.DEV || import.meta.env.MODE === 'localhost';
+const visible = ({ data }: { data: { draft: boolean } }) => showDrafts || !data.draft;
+const entries = (
+  await Promise.all([
+    getCollection('blog', visible),
+    getCollection('notes', visible),
+    getCollection('projects', visible),
+  ])
+).flat();
+
+// The site has little published yet, so the prototype opens on made-up data.
+const demo = buildSiteGraph(demoSources, { linkable: false });
+const site = buildSiteGraph(entries.map(fromEntry));
+---
+
+<BaseLayout
+  title="Graph"
+  description="A map of how the writing, notes and projects on this site connect to each other."
+  noindex
+  wide
+>
+  <HomeBackLink />
+  <header style="margin-bottom: 1.5rem; max-width: 36rem;">
+    <h1 style="font-size: 1.25rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-heading);">Graph</h1>
+    <p style="color: var(--text-nav); font-size: 0.9375rem;">
+      Everything I write, note and build, and how the pieces connect. The demo uses made-up posts to show the
+      graph at a larger size.
+    </p>
+  </header>
+  <SiteGraph
+    client:visible
+    graphs={[
+      { label: `Demo · ${demo.nodes.length} nodes`, graph: demo },
+      { label: `This site · ${site.nodes.length} nodes`, graph: site },
+    ]}
+  />
+</BaseLayout>
