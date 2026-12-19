@@ -76,7 +76,7 @@ const mediumArticles = [
       <section class="section" aria-labelledby="notes-heading">
         <div class="section-heading-row">
           <h2 id="notes-heading">Notes</h2>
-          <a href="/notes/" onclick={`window.trackSiteEvent?.('homepage_note_click', { note: 'homepage_note_click' })`}>
+          <a href="/notes/" onclick={`window.trackSiteEvent?.('homepage_note_click', { note: 'all_notes' })`}>
             All notes
           </a>
         </div>
@@ -111,7 +111,7 @@ const mediumArticles = [
       <section class="section" aria-labelledby="blogs-heading">
         <div class="section-heading-row">
           <h2 id="blogs-heading">Writing</h2>
-          <a href="/blog/" onclick={`window.trackSiteEvent?.('homepage_blog_click', { post: 'homepage_blog_click' })`}>
+          <a href="/blog/" onclick={`window.trackSiteEvent?.('homepage_blog_click', { post: 'all_posts' })`}>
             All writing
           </a>
         </div>

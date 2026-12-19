@@ -72,6 +72,15 @@ and provides traffic sources, geography, devices, pages, campaigns, and custom
 events. The site also sends a small `outbound_link_click` event for external
 links, plus explicit homepage note/blog click events.
 
+Every page also sends a GA4 `content_group` (`home`, `blog`, `notes`, `about`,
+…, or `not_found` for the 404 page), so bot hits on made-up URLs can be
+filtered out with the "Content group" dimension.
+
+To keep your own visits out of the reports, open the live site once with
+`?internal=on` (for example `https://<your-domain>/?internal=on`) in each
+browser you use. That browser then sends `traffic_type=internal`, which the GA
+property's active "Internal Traffic" data filter drops. `?internal=off` undoes it.
+
 For local verification without committing secrets:
 
 ```sh
