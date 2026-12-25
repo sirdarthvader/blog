@@ -1,6 +1,6 @@
-import type { CollectionEntry } from 'astro:content';
+import type { BlogPost } from './content';
 
-export type BlogPost = CollectionEntry<'blog'>;
+export type { BlogPost };
 
 export type StoryPost = {
   id: string;

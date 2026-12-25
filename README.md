@@ -20,7 +20,7 @@ writeups, and older writing I am slowly bringing back from Medium.
 
 ## Stack
 
-- [Astro](https://astro.build/) for static rendering
+- [Next.js](https://nextjs.org/) (App Router), exported as static HTML
 - [MDX](https://mdxjs.com/) for long-form content
 - [Tailwind CSS](https://tailwindcss.com/) for utility support
 - [Mermaid](https://mermaid.js.org/) for diagrams inside posts
@@ -32,9 +32,10 @@ writeups, and older writing I am slowly bringing back from Medium.
 
 ```sh
 pnpm install
-pnpm dev
-pnpm build
-pnpm preview
+pnpm dev          # the site as the public sees it
+pnpm dev:drafts   # the same, plus draft posts
+pnpm build   # writes the static site to out/
+pnpm start   # serves out/ at localhost:3001
 ```
 
 ## Content
@@ -48,8 +49,17 @@ src/content/
 └── projects/
 ```
 
-Draft blog posts are available in local development, but production builds only
-ship entries where `draft` is not `true`.
+Entries with `draft: true` are hidden everywhere by default, so `pnpm dev` shows
+exactly what the live site shows. Run `pnpm dev:drafts` to see drafts while
+writing (or `SHOW_DRAFTS=true pnpm build` for a build that includes them). Frontmatter is checked against the schemas in `src/lib/content.ts`.
+
+Where things live:
+
+```text
+src/app/          one folder per URL (page.tsx), plus rss.xml, sitemaps and share images
+src/components/   the shared pieces: page frame, cards, tag pills, the Madhubani art
+src/lib/          content loading, story links between posts, page metadata
+```
 
 Notes are sorted by their `order` frontmatter value first, then by title. This
 keeps the homepage and `/notes` page stable without hard-coding every note into
@@ -58,7 +68,7 @@ the route.
 ## Analytics
 
 The site includes a small provider-switching analytics hook in
-`src/components/Analytics.astro`. Analytics only loads in production builds and
+`src/components/Analytics.tsx`. Analytics only loads in production builds and
 only when a provider-specific public environment variable is configured.
 
 ### Google Analytics
@@ -70,7 +80,9 @@ PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 Google Analytics is the default recommendation for this site because it is free
 and provides traffic sources, geography, devices, pages, campaigns, and custom
 events. The site also sends a small `outbound_link_click` event for external
-links, plus explicit homepage note/blog click events.
+links, plus explicit homepage note/blog click events. Any link with a
+`data-track="event_name"` attribute (and optional `data-track-params` JSON)
+sends that event.
 
 Every page also sends a GA4 `content_group` (`home`, `blog`, `notes`, `about`,
 …, or `not_found` for the 404 page), so bot hits on made-up URLs can be
@@ -109,12 +121,10 @@ PUBLIC_ANALYTICS_DISABLED=true
 
 ## Diagrams
 
-Blog posts can render Mermaid diagrams through `src/components/Mermaid.astro`.
-Use it from MDX posts like this:
+Blog posts can render Mermaid diagrams through `src/components/Mermaid.tsx`.
+MDX posts can use it without importing it (see `src/mdx-components.tsx`):
 
 ```mdx
-import Mermaid from '../../components/Mermaid.astro';
-
 <Mermaid
   title="A package graph makes transitive impact visible."
   chart={`
@@ -125,12 +135,12 @@ graph LR
 />
 ```
 
-This keeps diagrams close to the explanation without adding React or another
-content format.
+This keeps diagrams close to the explanation without adding another content
+format. Mermaid itself loads from a CDN only on pages that have a diagram.
 
 ## Comments
 
-Blog posts support Giscus comments through `src/components/GiscusComments.astro`.
+Blog posts support Giscus comments through `src/components/GiscusComments.tsx`.
 To enable them:
 
 1. Enable GitHub Discussions on the site repository.

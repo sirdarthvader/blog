@@ -1,0 +1,44 @@
+.svg {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.bg {
+  fill: #1a1a1a;
+  stroke: #d8c9a8;
+  stroke-width: 2;
+}
+
+.frame,
+.border,
+.lotus {
+  fill: none;
+  stroke: #d8b34a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frame {
+  stroke: #6b83c4;
+  opacity: 0.95;
+}
+
+.border {
+  opacity: 0.9;
+}
+
+.lotus {
+  stroke: #cc5b8d;
+  opacity: 0.9;
+}
+
+.text {
+  fill: #f2f2f2;
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-anchor: middle;
+}

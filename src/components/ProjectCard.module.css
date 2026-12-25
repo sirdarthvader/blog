@@ -1,0 +1,7 @@
+.title {
+  color: var(--text-heading);
+}
+
+.link:hover .title {
+  color: var(--text-nav-hover);
+}

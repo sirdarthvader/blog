@@ -1,0 +1,124 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(24rem, 32rem);
+  gap: clamp(3.5rem, 7vw, 6rem);
+  align-items: start;
+}
+
+.grid h1 {
+  color: var(--text-heading);
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  line-height: 1;
+  font-weight: 500;
+  margin-bottom: 2.25rem;
+}
+
+.section {
+  margin-top: 3rem;
+}
+
+.bio {
+  margin-top: 0;
+}
+
+.bio p {
+  color: var(--text-copy);
+  line-height: 1.75;
+  margin-bottom: 1.25rem;
+}
+
+.grid h2 {
+  color: var(--text-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.headingRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.headingRow h2 {
+  margin-bottom: 0;
+}
+
+.headingRow a {
+  color: var(--text-nav);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.linkList {
+  list-style: square;
+  padding-left: 1.1rem;
+  columns: 2;
+  column-gap: 2.5rem;
+}
+
+.linkList li {
+  break-inside: avoid;
+  margin-bottom: 0.55rem;
+  padding-left: 0.25rem;
+}
+
+.blogList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.blogLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  color: var(--text-copy);
+}
+
+.blogLink time {
+  color: var(--text-nav);
+  white-space: nowrap;
+}
+
+.smallLinks {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.memoryPanel {
+  position: sticky;
+  top: 2rem;
+  padding-top: 0.4rem;
+}
+
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .memoryPanel {
+    position: static;
+    max-width: 28rem;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .linkList {
+    columns: 1;
+  }
+
+  .blogLink {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .lead span {
+    display: block;
+  }
+}

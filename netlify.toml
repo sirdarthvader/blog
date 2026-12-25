@@ -1,0 +1,4 @@
+# The site is exported as plain static files (output: "export" in next.config.mjs).
+[build]
+  command = "pnpm build"
+  publish = "out"

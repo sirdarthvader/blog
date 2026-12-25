@@ -1,0 +1,37 @@
+.section {
+  margin-top: 2rem;
+}
+
+.section h2 {
+  color: var(--text-heading);
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+}
+
+.headingRow {
+  align-items: baseline;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.headingRow h2 {
+  margin-bottom: 0;
+}
+
+.headingRow a {
+  color: var(--text-nav);
+  font-size: 0.875rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 0;
+}

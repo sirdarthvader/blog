@@ -1,0 +1,38 @@
+.dates {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--text-nav);
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.dates span,
+.dates time {
+  white-space: nowrap;
+}
+
+.backLinks {
+  align-items: baseline;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.backLink {
+  display: inline-flex;
+  color: var(--text-nav);
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.secondary {
+  font-size: 0.75rem;
+}
+
+.backLink:hover {
+  color: var(--text-heading);
+}

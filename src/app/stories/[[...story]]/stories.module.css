@@ -1,0 +1,9 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 0;
+}
