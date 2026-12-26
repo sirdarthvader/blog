@@ -37,16 +37,9 @@ export default async function NotePage({ params }: Params) {
   return (
     <Shell page={page}>
       <article>
-        <header style={{ marginBottom: '2.5rem' }}>
+        <header className="mb-10">
           <BackLink href="/notes/">← Notes</BackLink>
-          <div
-            style={{
-              fontFamily: 'ui-monospace, monospace',
-              fontSize: '0.875rem',
-              color: 'var(--text-nav)',
-              marginBottom: '1rem',
-            }}
-          >
+          <div className="mb-4 font-mono text-sm text-muted">
             Note
             {note.data.updatedAt && (
               <>
@@ -55,12 +48,10 @@ export default async function NotePage({ params }: Params) {
               </>
             )}
           </div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 500, marginBottom: '1rem', color: 'var(--text-heading)' }}>
-            {note.data.title}
-          </h1>
-          <p style={{ color: 'var(--text-nav)', fontSize: '1.0625rem', lineHeight: 1.75 }}>{note.data.description}</p>
+          <h1 className="mb-4 text-2xl font-medium text-heading">{note.data.title}</h1>
+          <p className="text-lg leading-[1.75] text-muted">{note.data.description}</p>
           {note.data.tags.length > 0 && (
-            <div style={{ marginTop: '1rem' }}>
+            <div className="mt-4">
               <TagList tags={note.data.tags} />
             </div>
           )}

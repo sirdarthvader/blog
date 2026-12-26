@@ -10,34 +10,14 @@ type Props = {
 export default function PostCard({ title, description, publishedAt, slug }: Props) {
   return (
     <article>
-      <a href={`/blog/${slug}/`} style={{ textDecoration: 'none' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: '1rem',
-            marginBottom: '0.25rem',
-          }}
-        >
-          <h2
-            style={{ fontWeight: 500, fontSize: '1rem', lineHeight: 1.5, color: 'var(--text-heading)' }}
-          >
-            {title}
-          </h2>
-          <span
-            style={{
-              fontFamily: 'ui-monospace, monospace',
-              fontSize: '0.75rem',
-              color: 'var(--text-nav)',
-              flexShrink: 0,
-              paddingTop: '0.125rem',
-            }}
-          >
+      <a href={`/blog/${slug}/`} className="no-underline">
+        <div className="mb-1 flex items-start justify-between gap-4">
+          <h2 className="mb-3 text-base leading-normal font-medium text-heading">{title}</h2>
+          <span className="shrink-0 pt-0.5 font-mono text-xs text-muted">
             <FormattedDate date={publishedAt} />
           </span>
         </div>
-        <p style={{ fontSize: '0.9375rem', color: 'var(--text-nav)', lineHeight: 1.625 }}>{description}</p>
+        <p className="text-md leading-relaxed text-muted">{description}</p>
       </a>
     </article>
   );

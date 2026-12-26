@@ -37,11 +37,11 @@
   border: 0;
   border-bottom: 1px solid #555;
   background: none;
-  color: var(--text-heading);
+  color: var(--color-heading);
 }
 
 .controls input::placeholder {
-  color: var(--text-nav);
+  color: var(--color-muted);
 }
 
 .kinds {
@@ -52,13 +52,13 @@
 
 .kinds button {
   min-height: 2.6rem;
-  color: var(--text-nav);
+  color: var(--color-muted);
   font-size: 0.9375rem;
 }
 
 .kinds button:hover,
 .kinds button[aria-pressed='true'] {
-  color: var(--text-heading);
+  color: var(--color-heading);
 }
 
 .kinds button[aria-pressed='true'] {
@@ -130,14 +130,14 @@
 }
 
 .book[data-picked] {
-  stroke: var(--text-heading);
+  stroke: var(--color-heading);
   stroke-width: 2.5;
 }
 
 .section,
 .title {
-  fill: var(--text-heading);
-  stroke: var(--bg);
+  fill: var(--color-heading);
+  stroke: var(--color-page);
   stroke-width: 4px;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -167,7 +167,7 @@
 }
 
 .panel h2 {
-  color: var(--text-heading);
+  color: var(--color-heading);
   font-size: 1.375rem;
   font-weight: 500;
   line-height: 1.25;
@@ -176,7 +176,7 @@
 
 .panel h3 {
   margin-top: 1.5rem;
-  color: var(--text-nav);
+  color: var(--color-muted);
   font-size: 0.9375rem;
 }
 
@@ -219,7 +219,7 @@
 }
 
 .item span {
-  color: var(--text-heading);
+  color: var(--color-heading);
 }
 
 .item:hover span,
@@ -231,7 +231,7 @@
 
 .item small {
   display: block;
-  color: var(--text-nav);
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 

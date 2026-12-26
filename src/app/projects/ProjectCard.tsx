@@ -1,5 +1,4 @@
 import TagList from '@/components/TagList';
-import s from './ProjectCard.module.css';
 
 type Props = {
   title: string;
@@ -10,32 +9,28 @@ type Props = {
   github?: string;
 };
 
-const externalLink = { fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', color: 'var(--text-nav)' };
+const externalLink = 'font-mono text-xs text-muted';
 
 export default function ProjectCard({ title, description, slug, tags, url, github }: Props) {
   return (
-    <article style={{ padding: '0.75rem 0' }}>
-      <a href={`/projects/${slug}/`} className={s.link} style={{ textDecoration: 'none' }}>
-        <h2 className={s.title} style={{ fontWeight: 500, fontSize: '1rem', marginBottom: '0.25rem' }}>
-          {title}
-        </h2>
-        <p style={{ fontSize: '0.9375rem', color: 'var(--text-nav)', lineHeight: 1.625, marginBottom: '0.75rem' }}>
-          {description}
-        </p>
+    <article className="py-3">
+      <a href={`/projects/${slug}/`} className="no-underline">
+        <h2 className="mb-1 text-base font-medium text-heading">{title}</h2>
+        <p className="mb-3 text-md leading-relaxed text-muted">{description}</p>
       </a>
       {tags.length > 0 && (
-        <div style={{ marginBottom: '0.75rem' }}>
+        <div className="mb-3">
           <TagList tags={tags} />
         </div>
       )}
-      <div style={{ display: 'flex', gap: '1rem' }}>
+      <div className="flex gap-4">
         {github && (
-          <a href={github} target="_blank" rel="noopener noreferrer" style={externalLink}>
+          <a href={github} target="_blank" rel="noopener noreferrer" className={externalLink}>
             GitHub ↗
           </a>
         )}
         {url && (
-          <a href={url} target="_blank" rel="noopener noreferrer" style={externalLink}>
+          <a href={url} target="_blank" rel="noopener noreferrer" className={externalLink}>
             Live ↗
           </a>
         )}

@@ -14,8 +14,6 @@ const page: PageMeta = {
 
 export const metadata = pageMetadata(page);
 
-const tagLink = { fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', textDecoration: 'none' };
-
 export default function ProjectsIndex() {
   const projects = getCollection('projects').sort(
     (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
@@ -30,12 +28,12 @@ export default function ProjectsIndex() {
       </PageHeader>
 
       {allTags.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '2rem' }}>
-          <a href="/projects/" style={{ ...tagLink, color: '#f8dc48' }}>
+        <div className="mb-8 flex flex-wrap gap-2">
+          <a href="/projects/" className="font-mono text-xs text-accent no-underline">
             all
           </a>
           {allTags.map((tag) => (
-            <a key={tag} href={`/tags/${encodeURIComponent(tag)}/`} style={{ ...tagLink, color: 'var(--text-nav)' }}>
+            <a key={tag} href={`/tags/${encodeURIComponent(tag)}/`} className="font-mono text-xs text-muted no-underline">
               #{tag}
             </a>
           ))}
@@ -43,9 +41,9 @@ export default function ProjectsIndex() {
       )}
 
       {projects.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div className="flex flex-col">
           {projects.map((project) => (
-            <div key={project.id} style={{ borderBottom: '1px solid var(--border)' }}>
+            <div key={project.id} className="border-b border-line">
               <ProjectCard
                 title={project.data.title}
                 description={project.data.description}
@@ -58,7 +56,7 @@ export default function ProjectsIndex() {
           ))}
         </div>
       ) : (
-        <p style={{ color: 'var(--text-nav)' }}>No projects found.</p>
+        <p className="text-muted">No projects found.</p>
       )}
     </Shell>
   );

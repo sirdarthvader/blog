@@ -23,16 +23,12 @@ export default function NotesIndex() {
       <HomeBackLink />
       <PageHeader title="Notes">Evergreen maps, working principles, and ideas I expect to keep revisiting.</PageHeader>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      <div className="flex flex-col">
         {notes.map((note) => (
-          <article key={note.id} style={{ padding: '1.15rem 0', borderBottom: '1px solid var(--border)' }}>
-            <a href={`/notes/${note.id}/`} style={{ textDecoration: 'none' }}>
-              <h2 style={{ fontWeight: 500, fontSize: '1rem', lineHeight: 1.5, color: 'var(--text-heading)' }}>
-                {note.data.title}
-              </h2>
-              <p style={{ fontSize: '0.9375rem', color: 'var(--text-nav)', lineHeight: 1.625, marginTop: '0.25rem' }}>
-                {note.data.description}
-              </p>
+          <article key={note.id} className="border-b border-line py-[1.15rem]">
+            <a href={`/notes/${note.id}/`} className="no-underline">
+              <h2 className="text-base leading-normal font-medium text-heading">{note.data.title}</h2>
+              <p className="mt-1 text-md leading-relaxed text-muted">{note.data.description}</p>
             </a>
           </article>
         ))}

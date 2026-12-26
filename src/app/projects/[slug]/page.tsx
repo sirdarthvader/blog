@@ -39,8 +39,8 @@ export default async function ProjectPage({ params }: Params) {
       <article>
         <header className="mb-10">
           <BackLink href="/projects/">← Projects</BackLink>
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-100 mb-4">{title}</h1>
-          <p className="text-zinc-400 text-lg leading-relaxed mb-4">{description}</p>
+          <h1 className="mb-4 text-[1.875rem] leading-[1.2] font-semibold tracking-tight text-zinc-100">{title}</h1>
+          <p className="mb-4 text-[1.125rem] leading-relaxed text-zinc-400">{description}</p>
 
           <div className="flex flex-wrap items-center gap-4">
             {tags.length > 0 && <TagList tags={tags} />}
@@ -49,7 +49,7 @@ export default async function ProjectPage({ params }: Params) {
                 href={github}
                 target="_blank"
                 rel="noopener"
-                className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors font-mono"
+                className="font-mono text-sm/5 text-zinc-500 transition-colors hover:text-zinc-300"
               >
                 GitHub ↗
               </a>
@@ -59,7 +59,7 @@ export default async function ProjectPage({ params }: Params) {
                 href={url}
                 target="_blank"
                 rel="noopener"
-                className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors font-mono"
+                className="font-mono text-sm/5 text-zinc-500 transition-colors hover:text-zinc-300"
               >
                 Live site ↗
               </a>

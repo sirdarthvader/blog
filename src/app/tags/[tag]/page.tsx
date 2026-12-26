@@ -3,7 +3,6 @@ import FormattedDate from '@/components/FormattedDate';
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';
-import s from './tag.module.css';
 
 type Params = { params: Promise<{ tag: string }> };
 
@@ -65,21 +64,19 @@ export default async function TagPage({ params }: Params) {
 
   return (
     <Shell page={pageFor(tag)}>
-      <header style={{ marginBottom: '2.5rem' }}>
+      <header className="mb-10">
         <BackLink href="/tags/">← Tags</BackLink>
-        <h1 style={{ fontSize: '1.25rem', fontWeight: 500, marginBottom: '0.5rem', color: 'var(--text-heading)' }}>
-          #{tag}
-        </h1>
-        <p style={{ color: 'var(--text-nav)', fontSize: '0.9375rem' }}>
+        <h1 className="mb-2 text-xl font-medium text-heading">#{tag}</h1>
+        <p className="text-md text-muted">
           {items.length} {items.length === 1 ? 'item' : 'items'} tagged with {tag}.
         </p>
       </header>
 
-      <div className={s.list}>
+      <div className="flex flex-col">
         {items.map((item) => (
-          <article key={item.href} className={s.item}>
-            <a href={item.href}>
-              <div className={s.meta}>
+          <article key={item.href} className="border-b border-line py-[1.1rem]">
+            <a href={item.href} className="no-underline">
+              <div className="mb-[0.35rem] flex items-center gap-[0.45rem] font-mono text-xs text-accent">
                 <span>{item.collection}</span>
                 {item.date && (
                   <>
@@ -88,8 +85,8 @@ export default async function TagPage({ params }: Params) {
                   </>
                 )}
               </div>
-              <h2>{item.title}</h2>
-              <p>{item.description}</p>
+              <h2 className="mb-1 text-base leading-normal font-medium text-heading">{item.title}</h2>
+              <p className="text-md leading-relaxed text-muted">{item.description}</p>
             </a>
           </article>
         ))}

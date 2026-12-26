@@ -13,11 +13,9 @@ export const metadata = pageMetadata(page);
 export default function NotFound() {
   return (
     <Shell page={page}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 500, marginBottom: '1rem', color: 'var(--text-heading)' }}>
-        Page not found
-      </h1>
-      <p style={{ marginBottom: '1.5rem', lineHeight: 1.75 }}>This page does not exist, or it has moved.</p>
-      <p style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+      <h1 className="mb-4 text-2xl font-medium text-heading">Page not found</h1>
+      <p className="mb-6 leading-[1.75]">This page does not exist, or it has moved.</p>
+      <p className="flex flex-wrap gap-4">
         <a href="/">Home</a>
         <a href="/blog/">Writing</a>
         <a href="/notes/">Notes</a>

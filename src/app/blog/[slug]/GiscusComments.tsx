@@ -1,5 +1,4 @@
 import GiscusEmbed from './GiscusEmbed';
-import s from './GiscusComments.module.css';
 
 // GitHub Discussions comments under each post. Off unless the PUBLIC_GISCUS_* env vars are set.
 // They are read here, while the page is built, and passed to the browser component.
@@ -11,8 +10,8 @@ export default function GiscusComments() {
   if (process.env.PUBLIC_GISCUS_DISABLED === 'true' || !repo || !repoId || !categoryId) return null;
 
   return (
-    <div className={s.wrapper}>
-      <p>Comments powered by GitHub Discussions</p>
+    <div>
+      <p className="mb-4 text-sm text-muted">Comments powered by GitHub Discussions</p>
       <GiscusEmbed
         config={{
           repo,

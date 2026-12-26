@@ -4,7 +4,6 @@ import PostCard from './PostCard';
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';
-import s from './blog.module.css';
 
 const page: PageMeta = {
   title: 'Writing',
@@ -14,8 +13,6 @@ const page: PageMeta = {
 };
 
 export const metadata = pageMetadata(page);
-
-const tagLink = { fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', textDecoration: 'none' };
 
 export default function BlogIndex() {
   const posts = getCollection('blog').sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
@@ -29,24 +26,26 @@ export default function BlogIndex() {
       </PageHeader>
 
       {allTags.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '2rem' }}>
-          <a href="/blog/" style={{ ...tagLink, color: 'var(--text-heading)' }}>
+        <div className="mb-8 flex flex-wrap gap-2">
+          <a href="/blog/" className="font-mono text-xs text-heading no-underline">
             all
           </a>
           {allTags.map((tag) => (
-            <a key={tag} href={`/tags/${encodeURIComponent(tag)}/`} style={{ ...tagLink, color: 'var(--text-nav)' }}>
+            <a key={tag} href={`/tags/${encodeURIComponent(tag)}/`} className="font-mono text-xs text-muted no-underline">
               #{tag}
             </a>
           ))}
         </div>
       )}
 
-      <section className={s.section} aria-labelledby="articles-heading">
-        <h2 id="articles-heading">Articles</h2>
+      <section className="mt-8" aria-labelledby="articles-heading">
+        <h2 id="articles-heading" className="mb-3 text-base font-medium text-heading">
+          Articles
+        </h2>
         {posts.length > 0 ? (
-          <div className={s.list}>
+          <div className="flex flex-col">
             {posts.map((post) => (
-              <div key={post.id} className={s.item}>
+              <div key={post.id} className="border-b border-line py-5">
                 <PostCard
                   title={post.data.title}
                   description={post.data.description}
@@ -57,7 +56,7 @@ export default function BlogIndex() {
             ))}
           </div>
         ) : (
-          <p style={{ color: 'var(--text-nav)' }}>No posts found.</p>
+          <p className="text-muted">No posts found.</p>
         )}
       </section>
     </Shell>

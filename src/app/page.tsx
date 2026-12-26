@@ -1,8 +1,7 @@
-import MithilaMemory from './_home/MithilaMemory';
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';
-import s from './home.module.css';
+import MithilaMemory from './_home/MithilaMemory';
 
 const page: PageMeta = {
   title: 'Home',
@@ -36,6 +35,30 @@ const track = (event: string, params: Record<string, string>) => ({
   'data-track-params': JSON.stringify(params),
 });
 
+type SectionProps = { id: string; title: string; more: React.ReactNode; children: React.ReactNode };
+
+/** A titled block with an "All ..." link on the right. */
+function Section({ id, title, more, children }: SectionProps) {
+  return (
+    <section className="mt-12" aria-labelledby={id}>
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 id={id} className="text-xl font-medium text-heading">
+          {title}
+        </h2>
+        {more}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const moreLink = 'text-md whitespace-nowrap text-muted';
+const list = 'flex flex-col gap-[0.65rem]';
+// Title with its date beside it; the date drops below on phones.
+const row =
+  'grid grid-cols-[1fr] gap-[0.15rem] text-copy min-[561px]:grid-cols-[minmax(0,1fr)_auto] min-[561px]:gap-4';
+const rowDate = 'whitespace-nowrap text-muted';
+
 export default function Home() {
   const posts = getCollection('blog')
     .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
@@ -46,12 +69,14 @@ export default function Home() {
 
   return (
     <Shell page={page} wide>
-      <div className={s.grid}>
+      <div className="grid grid-cols-[1fr] items-start gap-12 min-[821px]:grid-cols-[minmax(0,40rem)_minmax(24rem,32rem)] min-[821px]:gap-[clamp(3.5rem,7vw,6rem)]">
         <div>
-          <h1>Ashish Nandan Singh</h1>
+          <h1 className="mb-9 text-[clamp(2.6rem,6vw,4.5rem)] leading-none font-medium text-heading">
+            Ashish Nandan Singh
+          </h1>
 
-          <section className={`${s.section} ${s.bio}`} aria-label="Biography">
-            <p className={s.lead}>
+          <section className="leading-[1.75] [&_p]:mb-5" aria-label="Biography">
+            <p className="[&_span]:block min-[561px]:[&_span]:inline">
               <span>I am a professional key presser.</span>{' '}
               <span>I write programs for a living, and I learn and teach to actually live.</span>
             </p>
@@ -78,71 +103,79 @@ export default function Home() {
             </p>
           </section>
 
-          <section className={s.section} aria-labelledby="notes-heading">
-            <div className={s.headingRow}>
-              <h2 id="notes-heading">Notes</h2>
-              <a href="/notes/" {...track('homepage_note_click', { note: 'all_notes' })}>
+          <Section
+            id="notes-heading"
+            title="Notes"
+            more={
+              <a className={moreLink} href="/notes/" {...track('homepage_note_click', { note: 'all_notes' })}>
                 All notes
               </a>
-            </div>
-            <ul className={s.linkList}>
+            }
+          >
+            <ul className="list-[square] columns-1 gap-x-10 pl-[1.1rem] min-[561px]:columns-2">
               {notes.map((note) => (
-                <li key={note.id}>
+                <li key={note.id} className="mb-[0.55rem] break-inside-avoid pl-1">
                   <a href={`/notes/${note.id}/`} {...track('homepage_note_click', { note: note.id })}>
                     {note.data.title}
                   </a>
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
 
-          <section className={s.section} aria-labelledby="blogs-heading">
-            <div className={s.headingRow}>
-              <h2 id="blogs-heading">Writing</h2>
-              <a href="/blog/" {...track('homepage_blog_click', { post: 'all_posts' })}>
+          <Section
+            id="blogs-heading"
+            title="Writing"
+            more={
+              <a className={moreLink} href="/blog/" {...track('homepage_blog_click', { post: 'all_posts' })}>
                 All writing
               </a>
-            </div>
-            <div className={s.blogList}>
+            }
+          >
+            <div className={list}>
               {posts.map((post) => (
                 <a
                   key={post.id}
-                  className={s.blogLink}
+                  className={row}
                   href={`/blog/${post.id}/`}
                   {...track('homepage_blog_click', { post: post.id })}
                 >
                   <span>{post.data.title}</span>
-                  <time dateTime={post.data.publishedAt.toISOString()}>
+                  <time className={rowDate} dateTime={post.data.publishedAt.toISOString()}>
                     {post.data.publishedAt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                   </time>
                 </a>
               ))}
             </div>
-          </section>
+          </Section>
 
-          <section className={s.section} aria-labelledby="medium-heading">
-            <div className={s.headingRow}>
-              <h2 id="medium-heading">From Medium</h2>
-              <a href="/notes/medium-archive/">Full archive</a>
-            </div>
-            <div className={s.blogList}>
+          <Section
+            id="medium-heading"
+            title="From Medium"
+            more={
+              <a className={moreLink} href="/notes/medium-archive/">
+                Full archive
+              </a>
+            }
+          >
+            <div className={list}>
               {mediumArticles.map((article) => (
                 <a
                   key={article.href}
-                  className={s.blogLink}
+                  className={row}
                   href={article.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   {...track('medium_archive_click', { article: article.title })}
                 >
                   <span>{article.title}</span>
-                  <time>{article.date}</time>
+                  <time className={rowDate}>{article.date}</time>
                 </a>
               ))}
             </div>
-          </section>
+          </Section>
 
-          <section className={`${s.section} ${s.smallLinks}`} aria-label="Elsewhere">
+          <section className="mt-12 flex gap-4 text-md" aria-label="Elsewhere">
             <a href="/about/">About</a>
             <a href="/library/">Library</a>
             <a href="/projects/">Projects</a>
@@ -155,7 +188,10 @@ export default function Home() {
           </section>
         </div>
 
-        <aside className={s.memoryPanel} aria-label="Madhubani memory">
+        <aside
+          className="mx-auto max-w-md pt-[0.4rem] min-[821px]:sticky min-[821px]:top-8 min-[821px]:mx-0 min-[821px]:max-w-none"
+          aria-label="Madhubani memory"
+        >
           <MithilaMemory variant="color" />
         </aside>
       </div>

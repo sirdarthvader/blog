@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
+import BackLink from '@/components/BackLink';
 import FormattedDate from '@/components/FormattedDate';
 import GiscusComments from './GiscusComments';
 import Shell from '@/components/Shell';
 import TagList from '@/components/TagList';
 import { getCollection, getEntry, renderEntry } from '@/lib/content';
 import { absolute, pageMetadata, type PageMeta } from '@/lib/site';
-import s from './post.module.css';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -69,13 +69,11 @@ export default async function BlogPost({ params }: Params) {
   return (
     <Shell page={page} structuredData={structuredData}>
       <article>
-        <header style={{ marginBottom: '2.5rem' }}>
-          <div className={s.backLinks}>
-            <a href="/blog/" className={s.backLink}>
-              ← Writing
-            </a>
+        <header className="mb-10">
+          <div className="flex">
+            <BackLink href="/blog/">← Writing</BackLink>
           </div>
-          <div className={s.dates}>
+          <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-sm whitespace-nowrap text-muted">
             <FormattedDate date={publishedAt} />
             {updatedAt && (
               <>
@@ -86,20 +84,10 @@ export default async function BlogPost({ params }: Params) {
               </>
             )}
           </div>
-          <h1
-            style={{
-              fontSize: '1.5rem',
-              fontWeight: 500,
-              letterSpacing: '-0.015em',
-              marginBottom: '1rem',
-              color: 'var(--text-heading)',
-            }}
-          >
-            {title}
-          </h1>
-          <p style={{ color: 'var(--text-nav)', fontSize: '1.0625rem', lineHeight: 1.75 }}>{description}</p>
+          <h1 className="mb-4 text-2xl font-medium tracking-[-0.015em] text-heading">{title}</h1>
+          <p className="text-lg leading-[1.75] text-muted">{description}</p>
           {tags.length > 0 && (
-            <div style={{ marginTop: '1rem' }}>
+            <div className="mt-4">
               <TagList tags={tags} />
             </div>
           )}
@@ -109,7 +97,7 @@ export default async function BlogPost({ params }: Params) {
           <Content />
         </div>
 
-        <footer style={{ marginTop: '4rem', paddingTop: '2rem', borderTop: '1px solid var(--border)' }}>
+        <footer className="mt-16 border-t border-line pt-8">
           <GiscusComments />
         </footer>
       </article>

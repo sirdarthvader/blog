@@ -4,7 +4,7 @@
   justify-items: center;
   width: 100%;
   margin: 0;
-  color: var(--illustration);
+  color: var(--color-illustration);
 }
 
 .memory svg {
@@ -15,7 +15,7 @@
 
 .memory figcaption {
   width: min(13.5rem, 56%);
-  color: var(--text-nav);
+  color: var(--color-muted);
   font-size: 0.75625rem;
   line-height: 1.38;
   text-align: center;
@@ -37,7 +37,7 @@
 }
 
 .memory .gap {
-  stroke: var(--bg);
+  stroke: var(--color-page);
   stroke-width: 1.5;
 }
 
