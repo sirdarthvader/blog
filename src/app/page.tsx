@@ -1,6 +1,7 @@
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';
+import ListeningTo from './_home/ListeningTo';
 import MithilaMemory from './_home/MithilaMemory';
 
 const page: PageMeta = {
@@ -103,6 +104,8 @@ export default function Home() {
             </p>
           </section>
 
+          <ListeningTo />
+
           <Section
             id="notes-heading"
             title="Notes"
@@ -175,9 +178,10 @@ export default function Home() {
             </div>
           </Section>
 
-          <section className="mt-12 flex gap-4 text-md" aria-label="Elsewhere">
+          <section className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-md" aria-label="Elsewhere">
             <a href="/about/">About</a>
             <a href="/library/">Library</a>
+            <a href="/music/">Music</a>
             <a href="/projects/">Projects</a>
             <a href="https://github.com/sirdarthvader" target="_blank" rel="noopener noreferrer">
               GitHub

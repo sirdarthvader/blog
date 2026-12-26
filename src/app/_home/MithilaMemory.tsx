@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { dorsalFin, finHatch, fishBody, fishScales, fishTail, tailHatch, ventralFin } from '@/lib/mithilaFish';
 import s from './MithilaMemory.module.css';
 
 type Props = {
@@ -86,26 +87,7 @@ const sunDots = Array.from({ length: 12 }, (_, i) => {
 });
 
 // Fish, drawn facing right; the right-hand fish is the same drawing mirrored.
-const fishBody = 'M110 272C134 236 174 236 198 272C174 308 134 308 110 272Z';
-const fishTail = 'M110 272L84 245Q95 272 84 299Z';
-const dorsalFin = 'M140 249C146 227 166 220 181 228C172 234 168 242 168 252';
-const ventralFin = 'M140 295C146 317 166 324 181 316C172 310 168 302 168 292';
-const finHatch = [
-  'M149 246L153 233',
-  'M157 243L162 228',
-  'M165 244L171 231',
-  'M149 298L153 311',
-  'M157 301L162 316',
-  'M165 300L171 313',
-];
-const tailHatch = ['M104 266L92 255', 'M104 272L91 272', 'M104 278L92 289'];
-const fishScales = Array.from({ length: 8 }, (_, row) =>
-  Array.from({ length: 7 }, (_, col) => {
-    const x = 112 + col * 10 + (row % 2) * 5;
-    const y = 246 + row * 7.5;
-    return `M${f(x)} ${f(y)}q5 6.5 10 0`;
-  }),
-).flat();
+// Its shapes are in src/lib/mithilaFish.ts, which the music page's pond uses too.
 
 // Vines up the sides, drawn on the left and mirrored to the right.
 const vineStem = 'M62 452C70 384 54 302 64 188';

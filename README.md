@@ -57,7 +57,8 @@ Where things live:
 src/app/          one folder per URL, with the components only that page uses
 src/components/   the pieces more than one page uses: page frame, back links, tag pills
 src/content/      posts, notes and projects, with a post's demos in a folder beside it
-src/lib/          content loading and page metadata
+src/lib/          content loading, page metadata and Spotify data
+netlify/          the Spotify functions, the only code that runs on a server
 design/           Madhubani art kept for later
 ```
 
@@ -112,6 +113,29 @@ provider's environment variables.
 ```sh
 PUBLIC_ANALYTICS_DISABLED=true
 ```
+
+## Music
+
+The homepage line and `/music/` show what I'm listening to on Spotify. In the song pond,
+visitors leave me songs and each one becomes a fish. Songs go into a public Spotify playlist,
+so there's no database. To remove a fish, remove its song from the playlist.
+
+The browser asks `/api/spotify/*`, which are Netlify functions (`netlify/functions/`), so the
+Spotify keys stay on the server. If Spotify fails, those parts of the site hide. `pnpm dev`
+shows made-up songs.
+
+To connect it:
+
+1. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)
+   with the redirect URI `http://127.0.0.1:8888/callback`. The account needs Premium.
+2. Run `pnpm spotify:login`. It asks for the app's Client ID and Client Secret, then you approve
+   in the browser.
+3. In Netlify, open Environment variables, choose Import from a .env file, and paste. The script
+   has already copied what you need. Then redeploy.
+
+Spotify's permission lasts 6 months. When it runs out, repeat steps 2 and 3.
+
+The playlists on the page are listed in `src/app/music/playlists.ts`.
 
 ## Comments
 
