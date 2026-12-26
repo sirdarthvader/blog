@@ -169,6 +169,7 @@ export default function Home() {
 
           <section className={`${s.section} ${s.smallLinks}`} aria-label="Elsewhere">
             <a href="/about/">About</a>
+            <a href="/library/">Library</a>
             <a href="/projects/">Projects</a>
             <a href="https://github.com/sirdarthvader" target="_blank" rel="noopener noreferrer">
               GitHub

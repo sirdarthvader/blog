@@ -13,6 +13,7 @@ export function GET() {
     '/',
     '/about/',
     '/blog/',
+    '/library/',
     ...posts.map((post) => `/blog/${post.id}/`),
     '/notes/',
     ...getCollection('notes').map((note) => `/notes/${note.id}/`),
