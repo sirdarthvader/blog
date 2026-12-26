@@ -71,7 +71,8 @@ Use Tailwind classes. The site's colors, fonts and text sizes are set once, in t
 `@theme` block of `src/styles/global.css` (`text-muted`, `border-line`, `text-sm`).
 
 Write a CSS file only when the styling is too complex for classes: the Madhubani
-art, the logo, the library map, and the `.prose` rules for text inside posts.
+art, the logo, the library map, a post's demos, and the `.prose` rules for text
+inside posts.
 
 ## Analytics
 
