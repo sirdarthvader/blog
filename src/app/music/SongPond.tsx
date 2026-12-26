@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { dorsalFin, finHatch, fishBody, fishScales, fishTail, tailHatch, ventralFin } from '@/lib/mithilaFish';
 import type { Pond, Track } from '@/lib/spotify';
 import LeaveSong from './LeaveSong';
@@ -13,11 +13,25 @@ const patterns = ['scales', 'stripes', 'dots'] as const;
 /** Every song a visitor leaves is a fish. Its color, pattern, size and speed come from its name, so it always looks the same. */
 export default function SongPond({ pond }: { pond: Pond }) {
   const [added, setAdded] = useState<Track[]>([]);
+  // The fish marked "Yours". Only this visit knows about them.
+  const [mine, setMine] = useState<Track[]>([]);
   const [pointed, setPointed] = useState<Track>();
   const [still, setStill] = useState(false);
   const player = usePlayer();
   const songs = [...added, ...pond.tracks];
   const shown = pointed ?? player.song;
+
+  // Browsers can bring a page back as it was with the Back button, so clear the marks on the way out.
+  useEffect(() => {
+    const forget = () => setMine([]);
+    window.addEventListener('pagehide', forget);
+    return () => window.removeEventListener('pagehide', forget);
+  }, []);
+
+  function addSong(song: Track) {
+    setAdded((songs) => [song, ...songs]);
+    setMine((songs) => [song, ...songs]);
+  }
 
   return (
     <>
@@ -46,6 +60,7 @@ export default function SongPond({ pond }: { pond: Pond }) {
               lane={songs.length - i}
               song={song}
               isNew={i < added.length}
+              isMine={mine.includes(song)}
               isPlaying={song === player.song}
               onPoint={setPointed}
               onPick={player.play}
@@ -85,7 +100,7 @@ export default function SongPond({ pond }: { pond: Pond }) {
         </div>
       )}
 
-      <LeaveSong onAdded={(song) => setAdded((songs) => [song, ...songs])} />
+      <LeaveSong onAdded={addSong} />
 
       <p className="mt-6 text-sm text-muted">
         The pond is <a href={pond.url}>a playlist on Spotify</a>. Playing a fish loads Spotify&apos;s player, which sets
@@ -101,12 +116,13 @@ type FishProps = {
   song: Track;
   lane: number;
   isNew: boolean;
+  isMine: boolean;
   isPlaying: boolean;
   onPoint: (song?: Track) => void;
   onPick: (song: Track) => void;
 };
 
-function Fish({ song, lane, isNew, isPlaying, onPoint, onPick }: FishProps) {
+function Fish({ song, lane, isNew, isMine, isPlaying, onPoint, onPick }: FishProps) {
   const look = useMemo(() => {
     const seed = hash(`${song.title} ${song.by}`);
     const seconds = 34 + (seed % 27);
@@ -126,15 +142,16 @@ function Fish({ song, lane, isNew, isPlaying, onPoint, onPick }: FishProps) {
   return (
     <button
       type="button"
-      className={`${s.fish} ${isNew ? s.new : ''} ${isPlaying ? s.playing : ''}`}
+      className={`${s.fish} ${isNew ? s.new : ''} ${isMine ? s.mine : ''} ${isPlaying ? s.playing : ''}`}
       style={look.style}
-      aria-label={`Play ${song.title} by ${song.by}`}
+      aria-label={`Play ${song.title} by ${song.by}${isMine ? ', the song you left' : ''}`}
       onClick={() => onPick(song)}
       onPointerEnter={() => onPoint(song)}
       onPointerLeave={() => onPoint()}
       onFocus={() => onPoint(song)}
       onBlur={() => onPoint()}
     >
+      {isMine && <span className={s.mark}>Yours</span>}
       <svg viewBox="80 214 122 116" aria-hidden="true">
         <g clipPath="url(#pond-fish-body)">
           <path className={s.fill} d={fishBody} />

@@ -5,7 +5,7 @@ import { leaveSong, searchSongs } from '@/lib/useSpotify';
 import Cover from './Cover';
 
 const replies: Record<Left, string> = {
-  added: 'It’s in the pond. Thank you!',
+  added: 'It’s in the pond, marked “Yours”. Thank you!',
   already: 'Someone beat you to it: that song is already in the pond.',
   full: 'Too many songs at once. Try again in a little while.',
   failed: 'That didn’t work. Try again, or pick another song.',

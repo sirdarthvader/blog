@@ -60,8 +60,11 @@
 /* A moving fish is hard to click, so it waits. */
 .fish:hover,
 .fish:focus-visible,
+.fish:hover .mark,
+.fish:focus-visible .mark,
 .still .fish,
-.still .fish svg {
+.still .fish svg,
+.still .mark {
   animation-play-state: paused;
 }
 
@@ -80,6 +83,27 @@
   animation:
     drop 900ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards,
     bob 3.4s ease-in-out 900ms infinite alternate;
+}
+
+/* The fish this visitor added, kept low enough that its mark fits in the pond. */
+.mine {
+  --mark: 1.7rem;
+  top: calc(var(--mark) + var(--lane) * (100% - var(--size) - var(--mark)));
+  z-index: 1;
+}
+
+.mark {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50%;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: var(--color-page);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  animation: unflip var(--lap) ease-in-out var(--start) infinite;
 }
 
 .pond .line {
@@ -129,6 +153,21 @@
   }
 }
 
+/* Turns the mark back around whenever "swim" turns the fish, so it stays readable. */
+@keyframes unflip {
+  0%,
+  48% {
+    transform: scaleX(1);
+  }
+  50%,
+  98% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes bob {
   from {
     transform: translateY(-4%) rotate(-2deg);
@@ -148,7 +187,8 @@
 /* Paused, not removed, so the fish stay spread across the pond. */
 @media (prefers-reduced-motion: reduce) {
   .fish,
-  .fish svg {
+  .fish svg,
+  .mark {
     animation-play-state: paused;
   }
 
