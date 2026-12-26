@@ -1,5 +1,6 @@
 # Retired pages (Dec 2026). Not forced, so a new page at the same URL wins.
 /blog/arrays-vs-linked-lists                     /blog/ 301
+/blog/building-fluffy-part-1                     /blog/building-fluffy/ 301
 /blog/detecting-cycles-in-graphs                 /blog/ 301
 /blog/doubly-linked-lists                        /blog/ 301
 /blog/graph-math-from-first-principles           /blog/ 301
@@ -17,6 +18,7 @@
 /blog/why-graphs-exist                           /blog/ 301
 /blog/why-linked-lists-exist                     /blog/ 301
 /blog/why-programmers-should-study-physics       /blog/ 301
+/notes/building-fluffy                           /blog/building-fluffy/ 301
 /notes/building-a-chess-engine                   /notes/ 301
 /notes/frontend-platform-rd                      /notes/ 301
 /notes/github-pr-release-workflow                /notes/ 301

@@ -1,0 +1,47 @@
+---
+title: "What hydration does"
+description: "A server-rendered page looks ready before it is. Load one slowly here and try to click the button."
+publishedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks"]
+partOf: building-fluffy
+order: 5
+draft: false
+---
+
+import HydrationDemo from './fluffy-demos/HydrationDemo';
+
+Here's a small page to try. Pick "Slow script", then click Like while you wait:
+
+<HydrationDemo />
+
+Those early clicks do nothing. The server sent HTML, and HTML can't carry your `onClick`. That lives in JavaScript, which is still on its way.
+
+When the script arrives, React runs your component again, this time in the browser. It compares the result with the HTML that's already on the page. If they match, it keeps the HTML and attaches the click handlers. That's hydration.
+
+It's one function in React:
+
+```js
+// builds the page from nothing
+createRoot(container).render(<Page />);
+
+// keeps the HTML that's already there
+hydrateRoot(container, <Page />);
+```
+
+## When they don't match
+
+I wanted to see it fail, so I made this page in [Fluffy](/blog/building-fluffy/):
+
+```tsx
+export default function Clock() {
+  return <p>Rendered at {Math.random()}</p>;
+}
+```
+
+The server picked one number and the browser picked another. React logged "Hydration failed because the server rendered HTML didn't match the client", threw away the server's HTML, and rendered it again. You can see the same thing with "Different text" in the demo.
+
+So your component has to give the same result in both places. Random numbers break that. So does the current time, and so does checking `typeof window` to decide what to show. Josh Comeau has a [great post](https://www.joshwcomeau.com/react/the-perils-of-rehydration/) on that last one.
+
+It'll get harder when Fluffy pages can load data, because the browser will need exactly the data the server had.
+
+If you're wondering how the browser knows which page to hydrate, that's in [The script that isn't a file](/blog/the-script-that-isnt-a-file/).

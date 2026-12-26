@@ -1,0 +1,33 @@
+---
+title: "Building Fluffy"
+description: "I'm building a small React framework, named after my dog, to find out what Next.js does for me every day."
+publishedAt: 2026-09-20
+updatedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks", "systems", "engineering"]
+draft: false
+---
+
+import PartsList from '@/components/PartsList';
+
+I use Next.js every day. I put a file in a folder and it becomes a page. I wanted to know how that works, so I started building a small framework of my own. It's called Fluffy, after my dog.
+
+It isn't meant to replace Next.js. Vite compiles the code, React renders it, and Express takes the requests. Fluffy is the bit that connects them, and it's small enough to read.
+
+Each post below covers one piece of it. They're short, and you can read them in any order.
+
+<PartsList of="building-fluffy" />
+
+## Try it
+
+```sh
+pnpm create @fluffy-ts/app my-app
+cd my-app
+pnpm install
+pnpm dev
+```
+
+If pnpm 11 stops with `ERR_PNPM_IGNORED_BUILDS`, run `pnpm approve-builds esbuild`, then `pnpm dev` again.
+
+Fluffy is at 0.4.0. It only runs on your own machine for now: there's no production build, and pages can't load data yet. Data is next.
+
+The code is on [GitHub](https://github.com/sirdarthvader/fluffy), and the [project page](/projects/fluffy-ts/) has the full list of what's done.

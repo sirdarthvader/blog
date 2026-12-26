@@ -11,8 +11,10 @@ writeups, and older writing I am slowly bringing back from Medium.
 ## What Is Here
 
 - **Blogs**: polished essays about software internals, systems, physics, and the
-  parts of programming that become clearer once you build them yourself.
-- **Notes**: evolving idea maps for topics I expect to revisit, such as Fluffy.
+  parts of programming that become clearer once you build them yourself. A post
+  with `partOf: some-post` is listed inside that post, and `src/lib/links.ts`
+  finds the links between pages.
+- **Notes**: evolving idea maps for topics I expect to revisit.
 - **Projects**: small writeups for things I am building or studying.
 - **Medium archive**: older articles that still deserve a home here while I
   decide which ones should become full local posts.

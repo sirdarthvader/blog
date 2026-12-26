@@ -1,5 +1,6 @@
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
+import { getTopPosts } from '@/lib/links';
 import { pageMetadata, type PageMeta } from '@/lib/site';
 import ListeningTo from './_home/ListeningTo';
 import MithilaMemory from './_home/MithilaMemory';
@@ -61,9 +62,7 @@ const row =
 const rowDate = 'whitespace-nowrap text-muted';
 
 export default function Home() {
-  const posts = getCollection('blog')
-    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-    .slice(0, 8);
+  const posts = getTopPosts().slice(0, 8);
   const notes = getCollection('notes')
     .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
     .slice(0, 8);

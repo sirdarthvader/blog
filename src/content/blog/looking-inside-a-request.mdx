@@ -1,0 +1,60 @@
+---
+title: "Looking inside a request"
+description: "Fluffy can show you each step of a page load, break one on purpose, or run your code instead of mine."
+publishedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks"]
+partOf: building-fluffy
+order: 6
+draft: false
+---
+
+import RequestSteps from './fluffy-demos/RequestSteps';
+
+I'm building [Fluffy](/blog/building-fluffy/) to see what a framework does, so I made it show its work. Every request goes through five steps. Here's one I recorded, for `/blog/hello`:
+
+<RequestSteps />
+
+You can do this with your own pages too.
+
+## Watch it
+
+Run `pnpm dev` and click "trace" at the bottom right of any page. You get the same five steps for the page you're looking at, with how long each one took and the code that ran.
+
+<img
+  src="/images/fluffy-trace-panel.png"
+  width="1800"
+  height="1120"
+  loading="lazy"
+  alt="The trace panel on /blog/hello. The match step took /blog/hello and 2 routes, and returned /blog/:slug with the param slug set to hello. Its source code is shown below."
+/>
+
+If you'd rather read it in the terminal, run `pnpm dev --trace`.
+
+## Break it
+
+Add one of these to the end of any URL:
+
+- `?fluffy=no-hydrate` leaves out the script. The page looks fine and none of the buttons work.
+- `?fluffy=no-ssr` sends an empty page. You see nothing until the script runs.
+- `?fluffy=slow-js` makes the script three seconds late.
+- `?fluffy=mismatch` renders different text on the server and in the browser, so React complains.
+
+There's a small version of all four in [What hydration does](/blog/what-hydration-does/).
+
+## Replace it
+
+You can also swap a step for your own code. I'd start with the router:
+
+```sh
+pnpm fluffy lab match
+```
+
+This creates `labs/match.mjs`, and Fluffy starts using it straight away. It's nearly empty, so every page is now a 404. Your job is to get them back.
+
+```sh
+pnpm fluffy lab test match
+```
+
+This checks your version against seven cases. You start with two passing. Get all seven and your pages load again, using a router you wrote. If you've had enough, delete the file and Fluffy goes back to mine.
+
+If you get stuck, [Why /about opened the wrong page](/blog/why-about-opened-the-wrong-page/) covers how Fluffy picks a route.

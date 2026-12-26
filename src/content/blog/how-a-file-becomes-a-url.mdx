@@ -1,0 +1,61 @@
+---
+title: "How a file becomes a URL"
+description: "You add about.tsx and /about works. In Fluffy, that's one small function."
+publishedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks"]
+partOf: building-fluffy
+order: 1
+draft: false
+---
+
+In Next.js, you add a file to a folder and you have a new page. I wanted the same thing in [Fluffy](/blog/building-fluffy/), and it's mostly string replacement.
+
+Fluffy looks through `src/pages` and turns each file path into a URL:
+
+```txt
+index.tsx           →  /
+about.tsx           →  /about
+blog/index.tsx      →  /blog
+blog/[slug].tsx     →  /blog/:slug
+docs/[...rest].tsx  →  /docs/*
+```
+
+This is the function that does it:
+
+```ts
+function convertToRoutePath(filePath: string): string {
+  const withoutExtension = toPosixPath(filePath).replace(/\.(t|j)sx?$/, "");
+  const withoutIndex =
+    withoutExtension === "index" ? "" : withoutExtension.replace(/\/index$/, "");
+
+  const routePath = withoutIndex
+    .replace(/\[\.\.\.[^[\]]*\]/g, "*")
+    .replace(/\[([^[\]]*)\]/g, ":$1");
+
+  return routePath ? `/${routePath}` : "/";
+}
+```
+
+It drops the file extension, drops `index`, and rewrites the brackets. `[slug]` becomes `:slug`, which matches one part of a URL. `[...rest]` becomes `*`, which matches everything after it.
+
+## Every file has two addresses
+
+Along with the URL, Fluffy remembers where the file is. It needs to do that twice:
+
+```ts
+{
+  path: "/about",
+  component: "/Users/me/my-app/src/pages/about.tsx",
+  clientPath: "/src/pages/about.tsx",
+}
+```
+
+The server opens the file from disk, so it needs the full path. The browser asks for the same file over HTTP, so it needs a URL. The browser uses that second one to [find the page again](/blog/the-script-that-isnt-a-file/) once it's loaded.
+
+## Adding a page without a restart
+
+Fluffy goes through the folder on every request. That would be too slow in production, but on a dev server with a few pages you don't notice. You add a file, refresh, and it's there.
+
+My first version was a bit too keen. It turned every `.ts` file into a page, including `about.test.tsx`. Now it skips tests and type declarations.
+
+The other thing I got wrong was what to do when two files fit the same URL. That's its own post: [Why /about opened the wrong page](/blog/why-about-opened-the-wrong-page/).

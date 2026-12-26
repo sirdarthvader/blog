@@ -1,0 +1,73 @@
+---
+title: "The script that isn't a file"
+description: "Every Fluffy page loads a script you won't find on disk. It gets written when the browser asks for it."
+publishedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks"]
+partOf: building-fluffy
+order: 4
+draft: false
+---
+
+Every page [Fluffy](/blog/building-fluffy/) sends has this near the bottom:
+
+```html
+<script type="module" src="/@fluffy/client-entry"></script>
+```
+
+You can search your whole project and you won't find that file. Fluffy writes it when the browser asks for it, because it has to list your pages, and those are different in every app.
+
+## How Vite serves it
+
+It's a small Vite plugin. This is the short version:
+
+```ts
+{
+  name: "fluffy-client-entry",
+  resolveId(id) {
+    if (id === "/@fluffy/client-entry") return "\0fluffy/client-entry";
+  },
+  load(id) {
+    if (id === "\0fluffy/client-entry") return createClientEntry(routes);
+  },
+}
+```
+
+`resolveId` tells Vite that this address belongs to Fluffy. `load` returns the code, as a string. The `\0` tells other plugins that this isn't a real file, so they leave it alone. Vite calls this a virtual module.
+
+## What's inside
+
+Here's what the browser gets for an app with two pages, tidied up:
+
+```js
+import * as home from "/src/pages/index.tsx";
+import * as about from "/src/pages/about.tsx";
+
+const modules = {
+  "/src/pages/index.tsx": home,
+  "/src/pages/about.tsx": about,
+};
+const routes = [
+  { path: "/", clientPath: "/src/pages/index.tsx" },
+  { path: "/about", clientPath: "/src/pages/about.tsx" },
+];
+
+const match = matchRoute(window.location.pathname, routes);
+const Page = modules[match.route.clientPath].default;
+
+hydrateRoot(
+  document.getElementById("root"),
+  createElement(Page, { params: match.params }),
+);
+```
+
+It looks at the URL, finds the page, and hands it to React. React then [takes over the HTML](/blog/what-hydration-does/) the server sent.
+
+## Two mistakes I made here
+
+The server and the browser have to pick the same page. At first I had two copies of the matching code, one on the server and one pasted into this script as a string. They only agreed because I'd copied one from the other. Now both sides import the same file.
+
+I'd also typed `/src/pages` straight into the script. If you kept your pages in another folder, the server found them and the browser didn't.
+
+## Still to fix
+
+The script imports every page you have. Open `/` and your browser downloads `/about` as well. That's fine with three pages and bad with thirty. It should load only the page you're on, and I haven't done that yet.

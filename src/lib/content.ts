@@ -12,6 +12,9 @@ const blogSchema = z.object({
   publishedAt: z.coerce.date(),
   updatedAt: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),
+  // The bigger post this one belongs to, by slug, and its place in it.
+  partOf: z.string().optional(),
+  order: z.number().default(999),
   draft: z.boolean().default(false),
 });
 
@@ -37,7 +40,13 @@ const projectsSchema = z.object({
 const schemas = { blog: blogSchema, notes: notesSchema, projects: projectsSchema };
 
 export type Collection = keyof typeof schemas;
-export type Entry<C extends Collection> = { id: string; collection: C; data: z.infer<(typeof schemas)[C]> };
+export type Entry<C extends Collection> = {
+  id: string;
+  collection: C;
+  data: z.infer<(typeof schemas)[C]>;
+  /** The text as written, before MDX compiles it. */
+  body: string;
+};
 export type BlogPost = Entry<'blog'>;
 export type Note = Entry<'notes'>;
 export type Project = Entry<'projects'>;
@@ -54,12 +63,12 @@ export function getCollection<C extends Collection>(collection: C): Entry<C>[] {
     .readdirSync(dir)
     .filter((file) => /\.mdx?$/.test(file))
     .map((file) => {
-      const { data } = matter(fs.readFileSync(path.join(dir, file), 'utf8'));
+      const { data, content } = matter(fs.readFileSync(path.join(dir, file), 'utf8'));
       const parsed = schemas[collection].safeParse(data);
       if (!parsed.success) {
         throw new Error(`Bad frontmatter in src/content/${collection}/${file}:\n${parsed.error.message}`);
       }
-      return { id: file.replace(/\.mdx?$/, ''), collection, data: parsed.data as Entry<C>['data'] };
+      return { id: file.replace(/\.mdx?$/, ''), collection, data: parsed.data as Entry<C>['data'], body: content };
     })
     .filter((entry) => showDrafts || !entry.data.draft);
 }

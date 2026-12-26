@@ -1,0 +1,32 @@
+---
+title: "How Fluffy gets to npm"
+description: "I merge a pull request and GitHub publishes it. Here's how that works, and three things that can trip you up."
+publishedAt: 2026-12-26
+tags: ["fluffy", "npm", "engineering"]
+partOf: building-fluffy
+order: 7
+draft: false
+---
+
+I don't publish [Fluffy](/blog/building-fluffy/) by hand. I merge a pull request, and GitHub Actions does the rest using Changesets. It takes two runs:
+
+1. The first run raises the version numbers and pushes that to `main` as a new commit.
+2. That commit starts the workflow again. There's nothing left to raise, so this time it publishes to npm and creates the GitHub releases.
+
+The version commit goes first on purpose. If npm fails, `main` already has the right version, and I can run it again.
+
+There's no npm password or token in the repo. npm checks that the publish came from this repo's workflow, which it calls [trusted publishing](https://docs.npmjs.com/trusted-publishers).
+
+## Three things to watch for
+
+**The second run might never start.** GitHub doesn't start a workflow from a push made with its default token. My second run depends on that push, so the workflow uses a token from a GitHub App instead.
+
+**Tags can fail without telling you.** Git won't create this kind of tag without a name and email, and my workflow never set them. Changesets still printed "New tag" each time, so the log looked fine. There were no tags, and so no GitHub releases either.
+
+**Your machine remembers old builds.** Type checking passed for me and failed on GitHub. I had old `dist` folders lying around, and GitHub starts with a clean copy, so one package was being checked against another that hadn't been built. I fixed it by building the packages first.
+
+## What gets checked
+
+Before each version goes out, a test starts a small example app and looks at the HTML that comes back. It checks that the page is there and that [the script](/blog/the-script-that-isnt-a-file/) lists the right page.
+
+It doesn't open a real browser, so it can't tell me if the buttons work. I still need to write that one.

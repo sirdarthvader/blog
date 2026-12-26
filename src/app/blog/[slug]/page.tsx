@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import BackLink from '@/components/BackLink';
 import FormattedDate from '@/components/FormattedDate';
 import GiscusComments from './GiscusComments';
+import PostLinks from './PostLinks';
 import Shell from '@/components/Shell';
 import TagList from '@/components/TagList';
 import { getCollection, getEntry, renderEntry } from '@/lib/content';
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: Params) {
 export default async function BlogPost({ params }: Params) {
   const { post, page } = pageFor((await params).slug);
   const Content = await renderEntry('blog', post.id);
-  const { title, seoTitle, description, publishedAt, updatedAt, tags } = post.data;
+  const { title, seoTitle, description, publishedAt, updatedAt, tags, partOf } = post.data;
+  const parent = partOf ? getEntry('blog', partOf) : undefined;
 
   const pageUrl = absolute(page.path);
   const structuredData = [
@@ -61,7 +63,10 @@ export default async function BlogPost({ params }: Params) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Writing', item: absolute('/blog/') },
-        { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+        ...(parent
+          ? [{ '@type': 'ListItem', position: 2, name: parent.data.title, item: absolute(`/blog/${parent.id}/`) }]
+          : []),
+        { '@type': 'ListItem', position: parent ? 3 : 2, name: title, item: pageUrl },
       ],
     },
   ];
@@ -71,7 +76,11 @@ export default async function BlogPost({ params }: Params) {
       <article>
         <header className="mb-10">
           <div className="flex">
-            <BackLink href="/blog/">← Writing</BackLink>
+            {parent ? (
+              <BackLink href={`/blog/${parent.id}/`}>← {parent.data.title}</BackLink>
+            ) : (
+              <BackLink href="/blog/">← Writing</BackLink>
+            )}
           </div>
           <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-sm whitespace-nowrap text-muted">
             <FormattedDate date={publishedAt} />
@@ -96,6 +105,8 @@ export default async function BlogPost({ params }: Params) {
         <div className="prose">
           <Content />
         </div>
+
+        <PostLinks post={post} parent={parent} />
 
         <footer className="mt-16 border-t border-line pt-8">
           <GiscusComments />

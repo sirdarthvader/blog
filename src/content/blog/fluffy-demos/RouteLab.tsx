@@ -16,8 +16,8 @@ const START_FILES = ['[id].tsx', 'about.tsx', 'blog/[slug].tsx', 'blog/index.tsx
 const MAX_FILES = 20;
 
 const SORTS = {
-  phase1: { label: 'Phase 1 sort', sort: depthSort },
-  today: { label: 'Sort today', sort: specificSort },
+  old: { label: 'Old sort', sort: depthSort },
+  new: { label: 'New sort', sort: specificSort },
 };
 type SortName = keyof typeof SORTS;
 
@@ -60,12 +60,12 @@ export default function RouteLab() {
   const id = useId();
   const [text, setText] = useState(START_FILES.join('\n'));
   const [url, setUrl] = useState('/about');
-  const [sortName, setSortName] = useState<SortName>('phase1');
+  const [sortName, setSortName] = useState<SortName>('old');
 
   const pathname = `/${url.trim().split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')}`;
   const { files, ignored } = readFiles(text);
   const { routes, match } = route(files, SORTS[sortName].sort, pathname);
-  const other: SortName = sortName === 'phase1' ? 'today' : 'phase1';
+  const other: SortName = sortName === 'old' ? 'new' : 'old';
   const otherMatch = route(files, SORTS[other].sort, pathname).match;
   const matchIndex = match ? routes.indexOf(match.route) : routes.length;
 
@@ -123,7 +123,7 @@ export default function RouteLab() {
         <p>{describe(match)}</p>
         {otherMatch?.route.file !== match?.route.file && otherMatch && (
           <p>
-            {other === 'today' ? 'Today’s sort' : 'The Phase 1 sort'} picks <code>{otherMatch.route.file}</code> instead.
+            The {other} sort picks <code>{otherMatch.route.file}</code> instead.
           </p>
         )}
         {ignored.length > 0 && <p>Left out, not a page file this demo can use: {ignored.slice(0, 3).join(', ')}</p>}

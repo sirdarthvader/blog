@@ -1,0 +1,44 @@
+---
+title: "Why /about opened the wrong page"
+description: "Two files matched the same URL and Fluffy picked the wrong one. The bug was in how I sorted them."
+publishedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks"]
+partOf: building-fluffy
+order: 2
+draft: false
+---
+
+import RouteLab from './fluffy-demos/RouteLab';
+
+I had two pages next to each other in [Fluffy](/blog/building-fluffy/):
+
+```txt
+src/pages/about.tsx
+src/pages/[id].tsx
+```
+
+I opened `/about` and got the `[id]` page.
+
+Both files fit that URL. `[id]` accepts anything, so it accepts `about` too. Fluffy goes down its list of routes and takes the first one that fits, which means the order of the list decides everything.
+
+I was sorting by depth, with the longest paths first. These two are the same depth, so it was a tie, and a tie kept the order the files came in. `[` sorts before `a`, so `[id].tsx` was always first.
+
+## The fix
+
+Now Fluffy compares two routes one part at a time. A fixed name beats `:id`, and `:id` beats `*`:
+
+```ts
+function segmentRank(segment: string): number {
+  if (segment === "*") return 0;
+  if (segment.startsWith(":")) return 1;
+  return 2;
+}
+```
+
+Here are the old sort and the new one, running Fluffy's own code. It starts with the bug. Switch the sort to fix it, then try your own files and URLs.
+
+<RouteLab />
+
+The same change fixed another one. If you had a `[...all].tsx` at the top level, it used to take over your home page.
+
+If you want to see where the list of routes comes from, read [How a file becomes a URL](/blog/how-a-file-becomes-a-url/).

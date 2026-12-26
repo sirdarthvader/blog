@@ -1,0 +1,57 @@
+---
+title: "How a React page becomes HTML"
+description: "What Fluffy's server does between getting your request and sending back a page."
+publishedAt: 2026-12-26
+tags: ["fluffy", "react", "frameworks"]
+partOf: building-fluffy
+order: 3
+draft: false
+---
+
+When you open a page in [Fluffy](/blog/building-fluffy/), the server sends back finished HTML. You can read the page before any JavaScript has loaded. That's server-side rendering, and most of it is three lines:
+
+```ts
+const pageModule = await vite.ssrLoadModule(route.component);
+const Page = pageModule.default;
+const html = renderToString(createElement(Page, { params }));
+```
+
+The first line loads your page. Node can't run a `.tsx` file by itself, so Vite compiles it first.
+
+The second line takes the default export. That's why a page has to `export default` a component. If it doesn't, Fluffy stops and tells you.
+
+The third line is React. `renderToString` runs your component and gives you back a string of HTML. So if this is `src/pages/blog/[slug].tsx`:
+
+```tsx
+export default function Post({ params }) {
+  return <h1>{params.slug}</h1>;
+}
+```
+
+then `/blog/hello` gives you `<h1>hello</h1>`.
+
+## The rest of the page
+
+A browser needs more than an `<h1>`, so Fluffy puts that string inside a full document:
+
+```html
+<body>
+  <div id="root"><h1>hello</h1></div>
+  <script type="module" src="/@fluffy/client-entry"></script>
+</body>
+```
+
+Before sending it, Fluffy passes the document to Vite's `transformIndexHtml`. Vite adds its own scripts to the `<head>`, and those are what update the page when you save a file.
+
+## Vite goes first
+
+Fluffy and Vite share one Express server, and the order matters:
+
+```ts
+app.use(vite.middlewares);
+app.get("*", handlePageRequest);
+```
+
+Vite gets every request first. If the browser wants a source file like `/src/pages/about.tsx`, Vite answers. It has nothing for `/about`, so that one carries on to Fluffy. The other way round, Fluffy would look for a page to match every script the browser asked for, and send back a 404.
+
+So now there's a page on screen, but its buttons don't work yet. They need [the script at the bottom](/blog/the-script-that-isnt-a-file/), and then [hydration](/blog/what-hydration-does/).

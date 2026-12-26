@@ -5,9 +5,10 @@ type Props = {
   description: string;
   publishedAt: Date;
   slug: string;
+  parts: { slug: string; title: string }[];
 };
 
-export default function PostCard({ title, description, publishedAt, slug }: Props) {
+export default function PostCard({ title, description, publishedAt, slug, parts }: Props) {
   return (
     <article>
       <a href={`/blog/${slug}/`} className="no-underline">
@@ -19,6 +20,15 @@ export default function PostCard({ title, description, publishedAt, slug }: Prop
         </div>
         <p className="text-md leading-relaxed text-muted">{description}</p>
       </a>
+      {parts.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-1 border-l border-line pl-4 text-md">
+          {parts.map((part) => (
+            <li key={part.slug}>
+              <a href={`/blog/${part.slug}/`}>{part.title}</a>
+            </li>
+          ))}
+        </ul>
+      )}
     </article>
   );
 }

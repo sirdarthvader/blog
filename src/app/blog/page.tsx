@@ -3,6 +3,7 @@ import PageHeader from '@/components/PageHeader';
 import PostCard from './PostCard';
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
+import { getParts, getTopPosts } from '@/lib/links';
 import { pageMetadata, type PageMeta } from '@/lib/site';
 
 const page: PageMeta = {
@@ -15,14 +16,15 @@ const page: PageMeta = {
 export const metadata = pageMetadata(page);
 
 export default function BlogIndex() {
-  const posts = getCollection('blog').sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-  const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+  const all = getCollection('blog');
+  const posts = getTopPosts();
+  const allTags = [...new Set(all.flatMap((p) => p.data.tags))].sort();
 
   return (
     <Shell page={page}>
       <HomeBackLink />
       <PageHeader title="Writing">
-        {posts.length} {posts.length === 1 ? 'article' : 'articles'} on development, research, and ideas.
+        {all.length} {all.length === 1 ? 'article' : 'articles'} on development, research, and ideas.
       </PageHeader>
 
       {allTags.length > 0 && (
@@ -51,6 +53,7 @@ export default function BlogIndex() {
                   description={post.data.description}
                   publishedAt={post.data.publishedAt}
                   slug={post.id}
+                  parts={getParts(post.id).map((part) => ({ slug: part.id, title: part.data.title }))}
                 />
               </div>
             ))}
