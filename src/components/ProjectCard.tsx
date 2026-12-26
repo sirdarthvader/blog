@@ -25,7 +25,7 @@ export default function ProjectCard({ title, description, slug, tags, url, githu
       </a>
       {tags.length > 0 && (
         <div style={{ marginBottom: '0.75rem' }}>
-          <TagList tags={tags} linkable />
+          <TagList tags={tags} />
         </div>
       )}
       <div style={{ display: 'flex', gap: '1rem' }}>

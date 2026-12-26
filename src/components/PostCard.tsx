@@ -1,22 +1,15 @@
 import FormattedDate from './FormattedDate';
-import s from './PostCard.module.css';
 
 type Props = {
   title: string;
   description: string;
   publishedAt: Date;
   slug: string;
-  story?: { id: string; title: string; role: 'hub' | 'chapter'; order: number };
 };
 
-export default function PostCard({ title, description, publishedAt, slug, story }: Props) {
+export default function PostCard({ title, description, publishedAt, slug }: Props) {
   return (
     <article>
-      {story && (
-        <a href={`/stories/${story.id}/`} className={s.storyLabel}>
-          {story.role === 'hub' ? story.title : `Part ${story.order} of ${story.title}`}
-        </a>
-      )}
       <a href={`/blog/${slug}/`} style={{ textDecoration: 'none' }}>
         <div
           style={{

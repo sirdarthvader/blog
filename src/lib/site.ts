@@ -61,7 +61,7 @@ export function pageMetadata(page: PageMeta): Metadata {
 
 type JsonLd = Record<string, unknown>;
 
-/** The Person / WebSite / WebPage graph every page carries, plus a BlogPosting for articles. */
+/** The Person / WebSite / WebPage graph every page carries, plus anything the page adds. */
 export function baseStructuredData(page: PageMeta, extra: JsonLd[] = []): JsonLd[] {
   const description = page.description ?? DEFAULT_DESCRIPTION;
   const canonical = absolute(page.path);
@@ -99,23 +99,6 @@ export function baseStructuredData(page: PageMeta, extra: JsonLd[] = []): JsonLd
         about: { '@id': personId },
         inLanguage: 'en',
       },
-      ...(page.article && page.publishedAt && extra.length === 0
-        ? [
-            {
-              '@type': 'BlogPosting',
-              '@id': `${canonical}#article`,
-              mainEntityOfPage: { '@id': webPageId },
-              headline: page.title,
-              description,
-              datePublished: page.publishedAt.toISOString(),
-              dateModified: (page.updatedAt ?? page.publishedAt).toISOString(),
-              author: { '@id': personId },
-              publisher: { '@id': personId },
-              keywords: page.tags ?? [],
-              inLanguage: 'en',
-            },
-          ]
-        : []),
     ],
   };
 

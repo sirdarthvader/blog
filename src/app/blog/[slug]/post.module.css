@@ -29,10 +29,6 @@
   text-decoration: none;
 }
 
-.secondary {
-  font-size: 0.75rem;
-}
-
 .backLink:hover {
   color: var(--text-heading);
 }

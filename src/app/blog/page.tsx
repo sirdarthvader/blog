@@ -2,9 +2,7 @@ import HomeBackLink from '@/components/HomeBackLink';
 import PageHeader from '@/components/PageHeader';
 import PostCard from '@/components/PostCard';
 import Shell from '@/components/Shell';
-import StoryCard from '@/components/StoryCard';
 import { getCollection } from '@/lib/content';
-import { getAllStories } from '@/lib/contentGraph';
 import { pageMetadata, type PageMeta } from '@/lib/site';
 import s from './blog.module.css';
 
@@ -20,20 +18,14 @@ export const metadata = pageMetadata(page);
 const tagLink = { fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', textDecoration: 'none' };
 
 export default function BlogIndex() {
-  const allPosts = getCollection('blog').sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-  const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags))].sort();
-  const stories = getAllStories(allPosts).sort(
-    (a, b) => (b.updatedAt?.valueOf() ?? 0) - (a.updatedAt?.valueOf() ?? 0),
-  );
-  const posts = allPosts.filter((p) => !p.data.story);
+  const posts = getCollection('blog').sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+  const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 
   return (
     <Shell page={page}>
       <HomeBackLink />
       <PageHeader title="Writing">
-        {allPosts.length} {allPosts.length === 1 ? 'article' : 'articles'}
-        {stories.length > 0 && ` and ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}`} on development,
-        research, and ideas.
+        {posts.length} {posts.length === 1 ? 'article' : 'articles'} on development, research, and ideas.
       </PageHeader>
 
       {allTags.length > 0 && (
@@ -47,22 +39,6 @@ export default function BlogIndex() {
             </a>
           ))}
         </div>
-      )}
-
-      {stories.length > 0 && (
-        <section className={s.section} aria-labelledby="stories-heading">
-          <div className={s.headingRow}>
-            <h2 id="stories-heading">Stories</h2>
-            <a href="/stories/">All Stories</a>
-          </div>
-          <div className={s.list}>
-            {stories.map((story) => (
-              <div key={story.id} className={s.item}>
-                <StoryCard story={story} />
-              </div>
-            ))}
-          </div>
-        </section>
       )}
 
       <section className={s.section} aria-labelledby="articles-heading">

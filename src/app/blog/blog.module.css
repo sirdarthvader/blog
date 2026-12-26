@@ -9,23 +9,6 @@
   margin-bottom: 0.75rem;
 }
 
-.headingRow {
-  align-items: baseline;
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.headingRow h2 {
-  margin-bottom: 0;
-}
-
-.headingRow a {
-  color: var(--text-nav);
-  font-size: 0.875rem;
-}
-
 .list {
   display: flex;
   flex-direction: column;

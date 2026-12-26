@@ -1,12 +1,10 @@
-// Google Analytics, or Plausible when no GA id is set. Off in `next dev`.
+// Google Analytics. Off in `next dev` and when no GA id is set.
 // The env vars are read while the page is built, so they keep their PUBLIC_ names.
 const analyticsEnabled =
   process.env.NODE_ENV === 'production' && process.env.PUBLIC_ANALYTICS_DISABLED !== 'true';
 const gaMeasurementId = process.env.PUBLIC_GA_MEASUREMENT_ID;
-const plausibleDomain = process.env.PUBLIC_PLAUSIBLE_DOMAIN;
-const plausibleSrc = process.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible.io/js/script.outbound-links.js';
 
-// Click tracking shared by GA and Plausible: tagged links, then every outbound link.
+// Click tracking: tagged links, then every outbound link.
 const trackOutboundLinks = `
 // Links with data-track="event_name" send that event, with data-track-params as its parameters.
 document.addEventListener('click', function(event) {
@@ -52,15 +50,6 @@ window.trackSiteEvent = function(eventName, params) { gtag('event', eventName, p
 ${trackOutboundLinks}`;
 }
 
-const plausibleScript = `
-window.plausible = window.plausible || function() {
-  (window.plausible.q = window.plausible.q || []).push(arguments);
-};
-window.trackSiteEvent = function(eventName, params) {
-  window.plausible(eventName, { props: params || {} });
-};
-${trackOutboundLinks}`;
-
 // Groups pages by site section in GA's "Content group" dimension. The 404 page
 // gets its own group so bots probing made-up URLs are easy to filter out.
 function contentGroupFor(path: string) {
@@ -69,25 +58,12 @@ function contentGroupFor(path: string) {
 }
 
 export default function Analytics({ path }: { path: string }) {
-  if (!analyticsEnabled) return null;
+  if (!analyticsEnabled || !gaMeasurementId) return null;
 
-  if (gaMeasurementId) {
-    return (
-      <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} />
-        <script dangerouslySetInnerHTML={{ __html: gaScript(gaMeasurementId, contentGroupFor(path)) }} />
-      </>
-    );
-  }
-
-  if (plausibleDomain) {
-    return (
-      <>
-        <script defer data-domain={plausibleDomain} src={plausibleSrc} />
-        <script dangerouslySetInnerHTML={{ __html: plausibleScript }} />
-      </>
-    );
-  }
-
-  return null;
+  return (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} />
+      <script dangerouslySetInnerHTML={{ __html: gaScript(gaMeasurementId, contentGroupFor(path)) }} />
+    </>
+  );
 }

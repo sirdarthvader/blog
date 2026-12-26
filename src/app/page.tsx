@@ -1,6 +1,5 @@
 import MithilaMemory from '@/components/MithilaMemory';
 import Shell from '@/components/Shell';
-import { getAllStories } from '@/lib/contentGraph';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';
 import s from './home.module.css';
@@ -38,12 +37,7 @@ const track = (event: string, params: Record<string, string>) => ({
 });
 
 export default function Home() {
-  const allPosts = getCollection('blog');
-  const stories = getAllStories(allPosts)
-    .sort((a, b) => (b.updatedAt?.valueOf() ?? 0) - (a.updatedAt?.valueOf() ?? 0))
-    .slice(0, 3);
-  const posts = allPosts
-    .filter((post) => !post.data.story)
+  const posts = getCollection('blog')
     .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
     .slice(0, 8);
   const notes = getCollection('notes')
@@ -101,25 +95,6 @@ export default function Home() {
               ))}
             </ul>
           </section>
-
-          {stories.length > 0 && (
-            <section className={s.section} aria-labelledby="stories-heading">
-              <div className={s.headingRow}>
-                <h2 id="stories-heading">Stories</h2>
-                <a href="/stories/">All stories</a>
-              </div>
-              <div className={s.blogList}>
-                {stories.map((story) => (
-                  <a key={story.id} className={s.blogLink} href={story.href}>
-                    <span>{story.title}</span>
-                    <time>
-                      {story.chapterCount} {story.chapterCount === 1 ? 'chapter' : 'chapters'}
-                    </time>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
 
           <section className={s.section} aria-labelledby="blogs-heading">
             <div className={s.headingRow}>

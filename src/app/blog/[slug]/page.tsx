@@ -2,10 +2,8 @@ import { notFound } from 'next/navigation';
 import FormattedDate from '@/components/FormattedDate';
 import GiscusComments from '@/components/GiscusComments';
 import Shell from '@/components/Shell';
-import StoryNav from '@/components/StoryNav';
 import TagList from '@/components/TagList';
 import { getCollection, getEntry, renderEntry } from '@/lib/content';
-import { getStoryNavigation } from '@/lib/contentGraph';
 import { absolute, pageMetadata, type PageMeta } from '@/lib/site';
 import s from './post.module.css';
 
@@ -41,11 +39,9 @@ export async function generateMetadata({ params }: Params) {
 export default async function BlogPost({ params }: Params) {
   const { post, page } = pageFor((await params).slug);
   const Content = await renderEntry('blog', post.id);
-  const navigation = getStoryNavigation(getCollection('blog'), post);
   const { title, seoTitle, description, publishedAt, updatedAt, tags } = post.data;
 
   const pageUrl = absolute(page.path);
-  const storyUrl = navigation ? absolute(navigation.story.href) : undefined;
   const structuredData = [
     {
       '@context': 'https://schema.org',
@@ -59,20 +55,13 @@ export default async function BlogPost({ params }: Params) {
       keywords: tags,
       author: { '@type': 'Person', name: 'Ashish Nandan Singh', url: absolute('/') },
       publisher: { '@type': 'Person', name: 'Ashish Nandan Singh', url: absolute('/') },
-      ...(navigation
-        ? {
-            isPartOf: { '@type': 'CollectionPage', name: navigation.story.title, url: storyUrl },
-            position: navigation.current.role === 'hub' ? 0 : navigation.current.order,
-          }
-        : {}),
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Writing', item: absolute('/blog/') },
-        ...(navigation ? [{ '@type': 'ListItem', position: 2, name: navigation.story.title, item: storyUrl }] : []),
-        { '@type': 'ListItem', position: navigation ? 3 : 2, name: title, item: pageUrl },
+        { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
       ],
     },
   ];
@@ -82,20 +71,9 @@ export default async function BlogPost({ params }: Params) {
       <article>
         <header style={{ marginBottom: '2.5rem' }}>
           <div className={s.backLinks}>
-            {navigation ? (
-              <a href={navigation.story.href} className={s.backLink}>
-                ← {navigation.story.title}
-              </a>
-            ) : (
-              <a href="/blog/" className={s.backLink}>
-                ← Writing
-              </a>
-            )}
-            {navigation && (
-              <a href="/blog/" className={`${s.backLink} ${s.secondary}`}>
-                Writing
-              </a>
-            )}
+            <a href="/blog/" className={s.backLink}>
+              ← Writing
+            </a>
           </div>
           <div className={s.dates}>
             <FormattedDate date={publishedAt} />
@@ -122,12 +100,10 @@ export default async function BlogPost({ params }: Params) {
           <p style={{ color: 'var(--text-nav)', fontSize: '1.0625rem', lineHeight: 1.75 }}>{description}</p>
           {tags.length > 0 && (
             <div style={{ marginTop: '1rem' }}>
-              <TagList tags={tags} linkable />
+              <TagList tags={tags} />
             </div>
           )}
         </header>
-
-        {navigation && <StoryNav navigation={navigation} />}
 
         <div className="prose">
           <Content />

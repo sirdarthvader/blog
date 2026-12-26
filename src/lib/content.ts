@@ -13,18 +13,6 @@ const blogSchema = z.object({
   updatedAt: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),
   draft: z.boolean().default(false),
-  cover: z.string().optional(),
-  story: z
-    .object({
-      id: z.string(),
-      title: z.string().optional(),
-      role: z.enum(['hub', 'chapter']).default('chapter'),
-      order: z.number().default(999),
-      parent: z.string().optional(),
-      dependsOn: z.array(z.string()).default([]),
-      related: z.array(z.string()).default([]),
-    })
-    .optional(),
 });
 
 const notesSchema = z.object({
@@ -43,9 +31,7 @@ const projectsSchema = z.object({
   tags: z.array(z.string()).default([]),
   url: z.string().url().optional(),
   github: z.string().url().optional(),
-  featured: z.boolean().default(false),
   draft: z.boolean().default(false),
-  cover: z.string().optional(),
 });
 
 const schemas = { blog: blogSchema, notes: notesSchema, projects: projectsSchema };
@@ -58,7 +44,7 @@ export type Project = Entry<'projects'>;
 
 // Drafts are hidden everywhere, so `pnpm dev` shows exactly what the live site shows.
 // `pnpm dev:drafts` (SHOW_DRAFTS=true) brings them back while writing.
-export const showDrafts = process.env.SHOW_DRAFTS === 'true';
+const showDrafts = process.env.SHOW_DRAFTS === 'true';
 
 const contentDir = path.join(process.cwd(), 'src/content');
 

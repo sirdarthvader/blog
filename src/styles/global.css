@@ -85,11 +85,6 @@
     margin-bottom: 3rem;
   }
 
-  .site-links a {
-    color: var(--text-nav);
-    text-decoration: none;
-  }
-
   .site-mark {
     display: inline-flex;
     color: var(--text-heading);
@@ -206,36 +201,5 @@
   .prose strong {
     color: var(--text-heading);
     font-weight: 600;
-  }
-
-  .mermaid-figure {
-    margin: 2rem -1.5rem;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 1.25rem 1.5rem;
-    overflow-x: auto;
-  }
-
-  .mermaid-figure figcaption {
-    color: var(--text-nav);
-    font-size: 0.875rem;
-    margin-bottom: 1rem;
-  }
-
-  .mermaid-figure .mermaid {
-    display: flex;
-    justify-content: center;
-    min-width: 28rem;
-    margin: 0;
-    background: transparent;
-    border: 0;
-    padding: 0;
-  }
-
-  .mermaid-figure .mermaid[data-mermaid-failed="true"] {
-    display: block;
-    color: var(--text-nav);
-    font-family: ui-monospace, monospace;
-    white-space: pre;
   }
 }

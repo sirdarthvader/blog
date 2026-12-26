@@ -61,7 +61,7 @@ export default async function NotePage({ params }: Params) {
           <p style={{ color: 'var(--text-nav)', fontSize: '1.0625rem', lineHeight: 1.75 }}>{note.data.description}</p>
           {note.data.tags.length > 0 && (
             <div style={{ marginTop: '1rem' }}>
-              <TagList tags={note.data.tags} linkable />
+              <TagList tags={note.data.tags} />
             </div>
           )}
         </header>
