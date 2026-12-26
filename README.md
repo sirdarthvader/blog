@@ -12,8 +12,7 @@ writeups, and older writing I am slowly bringing back from Medium.
 
 - **Blogs**: polished essays about software internals, systems, physics, and the
   parts of programming that become clearer once you build them yourself.
-- **Notes**: evolving idea maps for topics I expect to revisit, such as frontend
-  platform work, Next.js microfrontends, Fluffy, and chess engines.
+- **Notes**: evolving idea maps for topics I expect to revisit, such as Fluffy.
 - **Projects**: small writeups for things I am building or studying.
 - **Medium archive**: older articles that still deserve a home here while I
   decide which ones should become full local posts.
@@ -22,10 +21,9 @@ writeups, and older writing I am slowly bringing back from Medium.
 
 - [Next.js](https://nextjs.org/) (App Router), exported as static HTML
 - [MDX](https://mdxjs.com/) for long-form content
-- [Tailwind CSS](https://tailwindcss.com/) for utility support
-- [Mermaid](https://mermaid.js.org/) for diagrams inside posts
+- [Tailwind CSS](https://tailwindcss.com/) for styling
 - [Giscus](https://giscus.app/) for GitHub Discussions-powered comments
-- Google Analytics or Plausible for lightweight traffic/event tracking
+- Google Analytics for lightweight traffic/event tracking
 - Netlify for hosting
 
 ## Commands
@@ -56,30 +54,35 @@ writing (or `SHOW_DRAFTS=true pnpm build` for a build that includes them). Front
 Where things live:
 
 ```text
-src/app/          one folder per URL (page.tsx), plus rss.xml, sitemaps and share images
-src/components/   the shared pieces: page frame, cards, tag pills, the Madhubani art
-src/lib/          content loading, story links between posts, page metadata
+src/app/          one folder per URL, with the components only that page uses
+src/components/   the pieces more than one page uses: page frame, back links, tag pills
+src/content/      posts, notes and projects, with a post's demos in a folder beside it
+src/lib/          content loading and page metadata
+design/           Madhubani art kept for later
 ```
 
 Notes are sorted by their `order` frontmatter value first, then by title. This
 keeps the homepage and `/notes` page stable without hard-coding every note into
 the route.
 
+## Styling
+
+Use Tailwind classes. The site's colors, fonts and text sizes are set once, in the
+`@theme` block of `src/styles/global.css` (`text-muted`, `border-line`, `text-sm`).
+
+Write a CSS file only when the styling is too complex for classes: the Madhubani
+art, the logo, the library map, and the `.prose` rules for text inside posts.
+
 ## Analytics
 
-The site includes a small provider-switching analytics hook in
-`src/components/Analytics.tsx`. Analytics only loads in production builds and
-only when a provider-specific public environment variable is configured.
-
-### Google Analytics
+The Google Analytics code is in `src/components/Analytics.tsx`. It only loads in
+production builds, and only when `PUBLIC_GA_MEASUREMENT_ID` is set.
 
 ```sh
 PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 
-Google Analytics is the default recommendation for this site because it is free
-and provides traffic sources, geography, devices, pages, campaigns, and custom
-events. The site also sends a small `outbound_link_click` event for external
+The site also sends a small `outbound_link_click` event for external
 links, plus explicit homepage note/blog click events. Any link with a
 `data-track="event_name"` attribute (and optional `data-track-params` JSON)
 sends that event.
@@ -103,44 +106,15 @@ Then replace `G-XXXXXXXXXX` with the GA4 measurement ID from the web data stream
 For production, set the same `PUBLIC_GA_MEASUREMENT_ID` value in the hosting
 provider's environment variables.
 
-### Plausible
-
-Plausible remains available if you decide the simpler dashboard and privacy
-posture are worth paying for later:
-
-```sh
-PUBLIC_PLAUSIBLE_DOMAIN=promax.dev
-PUBLIC_PLAUSIBLE_SRC=https://plausible.io/js/script.outbound-links.js
-```
-
 ### Disable Analytics
 
 ```sh
 PUBLIC_ANALYTICS_DISABLED=true
 ```
 
-## Diagrams
-
-Blog posts can render Mermaid diagrams through `src/components/Mermaid.tsx`.
-MDX posts can use it without importing it (see `src/mdx-components.tsx`):
-
-```mdx
-<Mermaid
-  title="A package graph makes transitive impact visible."
-  chart={`
-graph LR
-  Shared[shared-utils] --> UIKit[ui-kit]
-  UIKit --> App[customer-app]
-`}
-/>
-```
-
-This keeps diagrams close to the explanation without adding another content
-format. Mermaid itself loads from a CDN only on pages that have a diagram.
-
 ## Comments
 
-Blog posts support Giscus comments through `src/components/GiscusComments.tsx`.
+Blog posts support Giscus comments through `src/app/blog/[slug]/GiscusComments.tsx`.
 To enable them:
 
 1. Enable GitHub Discussions on the site repository.
