@@ -2,7 +2,7 @@
 // The books as a shelf of spines. Picking one lifts it out and opens it under its own shelf.
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { otherEnd } from '@/components/mind-map/MindMap';
-import { bookById, LENGTHS, links, sections, type Length, type ShelvedBook } from './books';
+import { bookById, LENGTHS, links, moods, notes, sections, type Length, type ShelvedBook } from './books';
 import s from './BookShelf.module.css';
 
 // A spine's height and width, in pixels. Longer books are thicker.
@@ -48,6 +48,9 @@ const chunks = sections.flatMap((section) => {
 export default function BookShelf() {
   // `row` is the last chunk on the picked book's shelf: the open book goes right after it.
   const [open, setOpen] = useState<{ id: string; row: number } | null>(null);
+  // The chosen mood, and which of its books is suggested.
+  const [mood, setMood] = useState<{ index: number; at: number } | null>(null);
+  const suggestion = useRef<HTMLDivElement>(null);
   const shelf = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   /** Where the clicked spine was on screen, to keep it there when another book closes above it. */
@@ -73,6 +76,11 @@ export default function BookShelf() {
     setOpen({ id, row: rowOf(id) });
     if (from === 'card') spineOf(id).focus({ preventScroll: true });
   }
+
+  // The moods can sit at the bottom of the screen, with the suggestion below it.
+  useEffect(() => {
+    if (mood) suggestion.current!.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [mood]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -102,47 +110,129 @@ export default function BookShelf() {
     return () => observer.disconnect();
   }, [id]);
 
+  const fits = mood && moods[mood.index].books;
+  const suggested = fits && fits[mood.at];
+
   return (
-    <div
-      className={s.shelf}
-      ref={shelf}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) pick(null, 'card');
-      }}
-    >
-      {chunks.map((chunk, i) => (
-        <Fragment key={chunk.books[0].id}>
-          <div className={s.chunk} data-chunk style={{ order: i * 2 }} data-last={chunk.isLast ? '' : undefined} data-leans={chunk.leans ? '' : undefined}>
-            {chunk.books.map((book) => {
-              const { title, height, width, cloth, bands, authorFits } = look(book);
-              const isOpen = open?.id === book.id;
-              return (
-                <button
-                  key={book.id}
-                  type="button"
-                  className={s.spine}
-                  data-spine={book.id}
-                  data-cloth={cloth}
-                  data-bands={bands ? '' : undefined}
-                  aria-expanded={isOpen}
-                  aria-label={book.author ? `${book.title}, ${book.author}` : book.title}
-                  style={{ ...colors(book), height, width }}
-                  onClick={() => (isOpen ? pick(null, 'spine') : pick(book.id, 'spine'))}
-                >
-                  <span className={s.title}>{title}</span>
-                  {authorFits && <span className={s.author}>{book.author}</span>}
-                </button>
-              );
-            })}
-            {chunk.isFirst && <h3 className={s.label}>{chunk.section.label.join(' ')}</h3>}
-          </div>
-          {open && chunk.books.some((book) => book.id === open.id) && (
-            <div className={s.card} ref={card} style={{ order: open.row * 2 + 1 }}>
-              <OpenBook key={open.id} book={bookById.get(open.id)!} onPick={(next) => pick(next, 'card')} />
-            </div>
+    <>
+      <div className="mb-8">
+        <p id="mood" className="text-heading">
+          What are you in the mood for?
+        </p>
+        <div className="flex flex-wrap gap-x-5" role="group" aria-labelledby="mood">
+          {moods.map(({ name, books }, index) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={mood?.index === index}
+              className="min-h-10 cursor-pointer text-md text-muted decoration-[#f8dc48] decoration-2 underline-offset-5 hover:text-heading aria-pressed:text-heading aria-pressed:underline"
+              onClick={() => {
+                setOpen(null);
+                setMood(mood?.index === index ? null : { index, at: Math.floor(Math.random() * books.length) });
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite" ref={suggestion} className="scroll-my-8">
+          {suggested && (
+            <Suggestion
+              key={suggested[0]}
+              book={bookById.get(suggested[0])!}
+              why={suggested[1]}
+              onNext={() => setMood({ ...mood, at: (mood.at + 1) % fits.length })}
+              onTake={() => pick(suggested[0], 'card')}
+            />
           )}
-        </Fragment>
-      ))}
+        </div>
+      </div>
+
+      <div
+        className={s.shelf}
+        ref={shelf}
+        data-mood={mood ? '' : undefined}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && open) pick(null, 'card');
+        }}
+      >
+        {chunks.map((chunk, i) => (
+          <Fragment key={chunk.books[0].id}>
+            <div className={s.chunk} data-chunk style={{ order: i * 2 }} data-last={chunk.isLast ? '' : undefined} data-leans={chunk.leans ? '' : undefined}>
+              {chunk.books.map((book) => {
+                const { title, height, width, cloth, bands, authorFits } = look(book);
+                const isOpen = open?.id === book.id;
+                return (
+                  <button
+                    key={book.id}
+                    type="button"
+                    className={s.spine}
+                    data-spine={book.id}
+                    data-cloth={cloth}
+                    data-bands={bands ? '' : undefined}
+                    data-noted={notes[book.id] ? '' : undefined}
+                    data-fits={fits?.some(([id]) => id === book.id) ? '' : undefined}
+                    aria-expanded={isOpen}
+                    aria-label={book.author ? `${book.title}, ${book.author}` : book.title}
+                    style={{ ...colors(book), height, width }}
+                    onClick={() => (isOpen ? pick(null, 'spine') : pick(book.id, 'spine'))}
+                  >
+                    <span className={s.title}>{title}</span>
+                    {authorFits && <span className={s.author}>{book.author}</span>}
+                  </button>
+                );
+              })}
+              {chunk.isFirst && <h3 className={s.label}>{chunk.section.label.join(' ')}</h3>}
+            </div>
+            {open && chunk.books.some((book) => book.id === open.id) && (
+              <div className={s.card} ref={card} style={{ order: open.row * 2 + 1 }}>
+                <OpenBook key={open.id} book={bookById.get(open.id)!} onPick={(next) => pick(next, 'card')} />
+              </div>
+            )}
+          </Fragment>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Cover({ book }: { book: ShelvedBook }) {
+  return (
+    <div className={s.cover} style={colors(book)} data-cloth={look(book).cloth} aria-hidden="true">
+      <span>{book.title}</span>
+      <small>{book.author}</small>
+    </div>
+  );
+}
+
+function Note({ id }: { id: string }) {
+  return notes[id] ? <p className="mt-3 border-l-2 border-[#f8dc48] pl-3 text-heading">{notes[id]}</p> : null;
+}
+
+const action = 'min-h-10 cursor-pointer underline decoration-[#777] underline-offset-3';
+
+type SuggestionProps = { book: ShelvedBook; why: string; onNext: () => void; onTake: () => void };
+
+function Suggestion({ book, why, onNext, onTake }: SuggestionProps) {
+  return (
+    <div className={`${s.open} mt-5`}>
+      <Cover book={book} />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-xl font-medium text-balance text-heading">{book.title}</h3>
+        <p className="mt-1 text-md text-muted">
+          {book.author}. {LENGTHS[book.length]}.
+        </p>
+        <p className="mt-3 max-w-[34rem]">{why}</p>
+        <Note id={book.id} />
+        <div className="mt-2 flex flex-wrap gap-x-6 text-md">
+          <button type="button" className={`${action} text-heading`} onClick={onNext}>
+            Another one
+          </button>
+          <button type="button" className={action} onClick={onTake}>
+            Find it on the shelf
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -157,16 +247,14 @@ function OpenBook({ book, onPick }: { book: ShelvedBook; onPick: (id: string | n
 
   return (
     <div className={s.open}>
-      <div className={s.cover} style={colors(book)} data-cloth={look(book).cloth} aria-hidden="true">
-        <span>{book.title}</span>
-        <small>{book.author}</small>
-      </div>
+      <Cover book={book} />
       <div className="min-w-0 flex-1">
         <h4 className="text-xl font-medium text-balance text-heading">{book.title}</h4>
         <p className="mt-1 text-md text-muted">
           {book.author && `${book.author}. `}
           {LENGTHS[book.length]}, from {book.section.name}.
         </p>
+        <Note id={book.id} />
         {own.length > 0 && (
           <ul className="mt-4 gap-x-10 sm:columns-2">
             {own.map((link) => {

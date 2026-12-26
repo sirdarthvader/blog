@@ -2,7 +2,7 @@
 // The library's mind map: a dot for each book, and what the panel says about it.
 import type { MapLayout } from '@/components/mind-map/layout';
 import MindMap, { Item, linkKey, otherEnd, SectionLink, type OnPick } from '@/components/mind-map/MindMap';
-import { bookById, books, LENGTHS, links, mapSections, paths, sections, type Link, type LinkKind, type Section } from './books';
+import { bookById, books, LENGTHS, links, mapSections, notes, paths, sections, type Link, type LinkKind, type Section } from './books';
 
 const KINDS: { kind: LinkKind; name: string }[] = [
   { kind: 'opposing', name: 'Two sides of a subject' },
@@ -82,6 +82,7 @@ function BookDetails({ id, onPick }: { id: string; onPick: OnPick }) {
         {book.author && <>{book.author}. </>}
         {LENGTHS[book.length]}.
       </p>
+      {notes[id] && <p className="border-l-2 border-[#f8dc48] pl-3 text-heading">{notes[id]}</p>}
       {own.length === 0 && <p>Nothing connects to this one yet.</p>}
       {KINDS.map(({ kind, name }) => {
         const group = own.filter((l) => l.kind === kind);

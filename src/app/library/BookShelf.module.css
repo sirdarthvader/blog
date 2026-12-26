@@ -78,14 +78,35 @@
   color: var(--ink);
   line-height: 1.12;
   writing-mode: vertical-rl;
-  transition: transform 200ms ease-out;
+  transition:
+    transform 200ms ease-out,
+    opacity 200ms;
 }
 
-.shelf [data-cloth='1'] {
+/* A mood is picked: the books that fit stay lit. */
+.shelf[data-mood] .spine:not([data-fits], [aria-expanded='true']) {
+  opacity: 0.22;
+}
+
+/* A ribbon in the books I've written a line about. */
+.spine[data-noted]::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 11px;
+  background: #f8dc48;
+  clip-path: polygon(0 0, 50% 25%, 100% 0, 100% 100%, 0 100%);
+}
+
+.spine[data-cloth='1'],
+.cover[data-cloth='1'] {
   --cloth: color-mix(in oklab, var(--shelf) 62%, #f1e6d0);
 }
 
-.shelf [data-cloth='2'] {
+.spine[data-cloth='2'],
+.cover[data-cloth='2'] {
   --cloth: color-mix(in oklab, var(--shelf) 42%, #17130f);
   --ink: #f6efe2;
 }

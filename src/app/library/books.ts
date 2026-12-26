@@ -463,6 +463,90 @@ export const paths = [
   },
 ];
 
+// What a reader might feel like, and books that fit: [book, why].
+export const moods: { name: string; books: [string, string][] }[] = [
+  {
+    name: 'Something short',
+    books: [
+      ['seven-brief-lessons-on-physics', 'Seven small chapters on the biggest ideas in physics. You could finish it in an evening.'],
+      ['the-lessons-of-history', 'Two historians spent decades on a huge history of the world, then boiled it down to 100 pages.'],
+      ['jonathan-livingston-seagull', "A seagull who'd rather fly well than fight over food. It takes about an hour."],
+      ['siddhartha', 'A man leaves home to find peace, and tries nearly every way of living first.'],
+      ['the-alchemist', 'A shepherd boy crosses the desert to look for treasure near the pyramids.'],
+      ['freedom-from-the-known', 'Krishnamurti asks you to stop following anyone, and that includes Krishnamurti.'],
+      ['coffee-can-investing', 'Buy good companies, then leave them alone for ten years.'],
+    ],
+  },
+  {
+    name: 'A good story',
+    books: [
+      ['a-game-of-thrones', 'There are seven volumes of this on the shelf. Clear your calendar.'],
+      ['the-immortals-of-meluha', 'Shiva as a man, before anyone called him a god. Two more books follow.'],
+      ['nineteen-eighty-four', 'A man starts a diary in a country where that can get you killed.'],
+      ['the-trial', 'Josef K. is arrested one morning, and nobody will tell him why.'],
+      ['the-hidden-hindu', 'A captured holy man remembers far more than one lifetime.'],
+      ['i-too-had-a-love-story', "Two people meet on a matrimonial site. It's based on the author's own life."],
+    ],
+  },
+  {
+    name: 'A page before bed',
+    books: [
+      ['the-book-of-life', 'One short reading for every day of the year.'],
+      ['gitanjali', 'Song offerings by Tagore. One is enough for a night.'],
+      ['madhushala', "Four-line verses about wine that aren't really about wine."],
+      ['gulon-mein-rang-bhare', 'Faiz. Read one slowly, then read it again.'],
+      ['the-way-to-love', "Anthony de Mello's last meditations, a few pages each."],
+      ['the-fervor-of-meer', 'Urdu verse from the 1700s, in translation.'],
+    ],
+  },
+  {
+    name: 'An argument',
+    books: [
+      ['the-rational-optimist', 'Says life keeps getting better. Read The Uninhabitable Earth next and see who wins.'],
+      ['the-uninhabitable-earth', 'The worst that climate change could do. The Rational Optimist, on the same shelf, would disagree.'],
+      ['our-hindu-rashtra', 'One side of the argument about Hindu nationalism. Hindus in Hindu Rashtra is the other.'],
+      ['modis-india', "A scholar's critical account. The Rise of the BJP tells it from inside the party."],
+      ['no-rules-rules', 'No holiday policy and no expense approvals. Would you want to work there?'],
+      ['homo-deus', 'Harari thinks data could end up knowing you better than you know yourself.'],
+    ],
+  },
+  {
+    name: 'Something tense',
+    books: [
+      ['the-billion-dollar-spy', 'A Soviet engineer passes secrets to the CIA in Cold War Moscow. All of it happened.'],
+      ['undercover', 'A reporter, a hidden camera, and the people who talked to him.'],
+      ['spy-stories', "India's and Pakistan's spy agencies, from people who worked inside them."],
+      ['the-counterfeiter', 'The Telgi scam: fake stamp paper, sold all over India.'],
+      ['as-far-as-the-saffron-fields', 'A police officer retraces the Pulwama attack.'],
+      ['the-khalistan-conspiracy', 'A former R&AW officer on the years around 1984.'],
+    ],
+  },
+  {
+    name: 'Something light',
+    books: [
+      ['surely-youre-joking-mr-feynman', 'A physicist picks locks at Los Alamos for fun.'],
+      ['dummy', "A new father who has no idea what he's doing."],
+      ['how-to-fail-at-almost-everything-and-still-win-big', 'The man who drew Dilbert, on everything that went wrong first.'],
+      ['this-book-will-blow-your-mind', 'Strange questions from New Scientist. Open it anywhere.'],
+    ],
+  },
+  {
+    name: 'Something hard',
+    books: [
+      ['thinking-fast-and-slow', "It'll catch you making the mistakes it describes."],
+      ['reality-is-not-what-it-seems', 'Space itself might come in grains. Rovelli explains how.'],
+      ['designing-data-intensive-applications', 'How databases work, and all the ways they can fail you.'],
+      ['the-c-programming-language', 'Under 300 pages. The exercises are where you learn it.'],
+      ['the-big-bang-of-numbers', 'Builds numbers out of nothing, then a universe out of numbers.'],
+      ['a-course-of-pure-mathematics', "Hardy's textbook from 1908. He proves everything."],
+      ['the-feynman-lectures-on-physics-vols-1-3', 'What Feynman taught first and second year students at Caltech.'],
+    ],
+  },
+];
+
+// My own line about a book, by its id. It shows wherever the book is opened, and puts a ribbon in it on the shelf.
+export const notes: Record<string, string> = {};
+
 // Books that look at the same subject from different sides: [one, other, why].
 export const opposing: [string, string, string][] = [
   ['our-hindu-rashtra', 'hindus-in-hindu-rashtra', 'Two books about Hindu nationalism and Indian secularism, from opposite directions'],
@@ -554,6 +638,10 @@ const repeatAuthors = [
 export const books = sections.flatMap((section) => section.books.map((b) => ({ ...b, section })));
 export type ShelvedBook = (typeof books)[number];
 export const bookById = new Map(books.map((b) => [b.id, b]));
+
+for (const id of [...moods.flatMap((mood) => mood.books.map(([book]) => book)), ...Object.keys(notes)]) {
+  if (!bookById.has(id)) throw new Error(`Library: no book with the id "${id}"`);
+}
 
 function buildLinks(): Link[] {
   const links = new Map<string, Link>();

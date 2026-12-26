@@ -3,7 +3,7 @@ import { layoutMap } from '@/components/mind-map/layout';
 import PageHeader from '@/components/PageHeader';
 import Shell from '@/components/Shell';
 import { pageMetadata, type PageMeta } from '@/lib/site';
-import { bookById, books, links, mapSections, paths } from './books';
+import { bookById, books, links, mapSections, notes, paths } from './books';
 import BookShelf from './BookShelf';
 import LibraryMap from './LibraryMap';
 
@@ -32,7 +32,10 @@ export default function LibraryPage() {
         <h2 id="shelves-heading" className="text-xl font-medium text-heading">
           The shelves
         </h2>
-        <p className="mt-1 mb-6 text-md text-muted">Take one down. Thicker books are longer reads.</p>
+        <p className="mt-1 mb-6 text-md text-muted">
+          Take one down. Thicker books are longer reads.
+          {Object.keys(notes).length > 0 && ' A ribbon means I have something to say about it.'}
+        </p>
         <BookShelf />
       </section>
 
