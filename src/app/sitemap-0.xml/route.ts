@@ -10,6 +10,7 @@ export function GET() {
     '/about/',
     '/blog/',
     '/library/',
+    '/map/',
     '/music/',
     ...getCollection('blog').map((post) => `/blog/${post.id}/`),
     '/notes/',

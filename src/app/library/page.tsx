@@ -1,10 +1,10 @@
 import HomeBackLink from '@/components/HomeBackLink';
 import PageHeader from '@/components/PageHeader';
+import { layoutMap } from '@/components/mind-map/layout';
 import Shell from '@/components/Shell';
 import { pageMetadata, type PageMeta } from '@/lib/site';
-import { bookById, books, opposing, paths, sections, type Length } from './books';
+import { bookById, books, links, mapSections, opposing, paths, sections, type Length } from './books';
 import LibraryMap from './LibraryMap';
-import { layoutMap } from './mapLayout';
 
 const page: PageMeta = {
   title: 'Library',
@@ -14,8 +14,8 @@ const page: PageMeta = {
 
 export const metadata = pageMetadata(page);
 
-const wideMap = layoutMap({ width: 920, height: 690, margin: 70, letter: 7.6, dot: 1 });
-const tallMap = layoutMap({ width: 380, height: 690, margin: 46, letter: 5.9, dot: 0.68 });
+const wideMap = layoutMap(mapSections, links, { width: 920, height: 690, margin: 70, letter: 7.6, dot: 1 });
+const tallMap = layoutMap(mapSections, links, { width: 380, height: 690, margin: 46, letter: 5.9, dot: 0.68 });
 
 // A spine's height and width, in pixels.
 const SPINE: Record<Length, [number, number]> = {
@@ -29,7 +29,7 @@ const SPINE: Record<Length, [number, number]> = {
 /** A book's title. Clicking it picks the book on the map. */
 function BookLink({ id }: { id: string }) {
   return (
-    <a href={`#${id}`} data-book={id} className="text-heading decoration-transparent hover:decoration-muted">
+    <a href={`#${id}`} data-item={id} className="text-heading decoration-transparent hover:decoration-muted">
       {bookById.get(id)!.title}
     </a>
   );

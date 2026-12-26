@@ -566,3 +566,11 @@ function buildLinks(): Link[] {
 }
 
 export const links = buildLinks();
+
+const RADIUS: Record<Length, number> = { short: 5, dip: 5.5, medium: 6.5, long: 8.5, reference: 9 };
+
+/** The sections as the mind map wants them. */
+export const mapSections = sections.map((section) => ({
+  ...section,
+  items: section.books.map(({ id, title, length }) => ({ id, title, radius: RADIUS[length] })),
+}));

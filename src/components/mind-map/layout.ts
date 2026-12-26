@@ -1,13 +1,28 @@
-// Works out where everything sits on the library map. Runs while the page is built,
+// Works out where everything sits on a mind map. Runs while the page is built,
 // so the browser gets fixed positions and the map never shifts around.
 import { forceCollide, forceLink, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-import { books, links, sections } from './books';
+
+export type MapItem = {
+  id: string;
+  title: string;
+  /** The dot's size on the wide map. */
+  radius: number;
+};
+export type MapSection = {
+  key: string;
+  name: string;
+  /** The short name on the map, one string per line. */
+  label: string[];
+  color: string;
+  items: MapItem[];
+};
+export type MapLink = { from: string; to: string };
 
 export type MapLayout = {
   width: number;
   height: number;
   sections: Record<string, { x: number; y: number }>;
-  books: Record<string, { x: number; y: number; r: number }>;
+  items: Record<string, { x: number; y: number; r: number }>;
 };
 
 type Size = {
@@ -17,16 +32,16 @@ type Size = {
   margin: number;
   /** Width of one letter in the section names, so dots stay clear of them. */
   letter: number;
-  /** Scales the book dots. */
+  /** Scales the dots. */
   dot: number;
+  /** Spaces the dots unevenly, from 0 to 1. Small groups look like crosses and stars without it. */
+  uneven?: number;
 };
 
 type Node = SimulationNodeDatum & { id: string; section: string; r: number; isSection: boolean };
 
-const RADIUS = { short: 5, dip: 5.5, medium: 6.5, long: 8.5, reference: 9 };
-
 /** Spreads the sections around an ellipse, giving bigger sections more of the edge. */
-function sectionCentres({ width, height, margin }: Size) {
+function sectionCentres(sections: MapSection[], { width, height, margin }: Size) {
   const steps = 2000;
   const rx = width / 2 - margin;
   const ry = height / 2 - margin;
@@ -39,7 +54,7 @@ function sectionCentres({ width, height, margin }: Size) {
     travelled.push(travelled[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
   }
 
-  const share = sections.map((s) => 5 + Math.sqrt(s.books.length));
+  const share = sections.map((s) => 5 + Math.sqrt(s.items.length));
   const total = share.reduce((sum, n) => sum + n, 0);
   let used = 0;
   return new Map(
@@ -51,29 +66,31 @@ function sectionCentres({ width, height, margin }: Size) {
   );
 }
 
-export function layoutMap(size: Size): MapLayout {
-  const centres = sectionCentres(size);
+export function layoutMap(sections: MapSection[], links: MapLink[], size: Size): MapLayout {
+  const centres = sectionCentres(sections, size);
   const nodes: Node[] = [];
 
-  for (const section of sections) {
+  const uneven = size.uneven ?? 0;
+  sections.forEach((section, turn) => {
     const { x, y } = centres.get(section.key)!;
     const longestLine = Math.max(...section.label.map((line) => line.length));
     const clear = Math.max(5, longestLine / 2) * size.letter;
     nodes.push({ id: `section:${section.key}`, section: section.key, r: clear, isSection: true, fx: x, fy: y });
-    section.books.forEach((book, i) => {
-      const angle = (i / section.books.length) * Math.PI * 2;
+    section.items.forEach((item, i) => {
+      const nudge = uneven * (0.5 * Math.sin(i * 4.7 + turn * 2.1) + turn);
+      const angle = ((i + nudge) / section.items.length) * Math.PI * 2;
       nodes.push({
-        id: book.id,
+        id: item.id,
         section: section.key,
-        r: RADIUS[book.length] * size.dot,
+        r: item.radius * size.dot,
         isSection: false,
         x: x + Math.cos(angle) * clear * 1.3,
         y: y + Math.sin(angle) * clear * 1.3,
       });
     });
-  }
+  });
 
-  // Books crowd around their section's name, and lean a little towards the books they link to.
+  // Dots crowd around their section's name, and lean a little towards the dots they link to.
   const simulation = forceSimulation(nodes)
     .force('collide', forceCollide<Node>((n) => (n.isSection ? n.r : n.r + 2.5 * size.dot)).iterations(3))
     .force('x', forceX<Node>((n) => centres.get(n.section)!.x).strength(0.16))
@@ -92,7 +109,7 @@ export function layoutMap(size: Size): MapLayout {
     width: size.width,
     height: size.height,
     sections: Object.fromEntries([...centres].map(([key, p]) => [key, { x: round(p.x), y: round(p.y) }])),
-    books: Object.fromEntries(
+    items: Object.fromEntries(
       nodes.filter((n) => !n.isSection).map((n) => [n.id, { x: round(n.x!), y: round(n.y!), r: round(n.r) }]),
     ),
   };

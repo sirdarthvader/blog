@@ -96,7 +96,7 @@
 
 .branch,
 .link,
-.book,
+.dot,
 .section {
   transition: opacity 180ms;
 }
@@ -106,7 +106,7 @@
   opacity: 0.05;
 }
 
-.map[data-lit] .book {
+.map[data-lit] .dot {
   opacity: 0.18;
 }
 
@@ -124,12 +124,12 @@
   opacity: 0.85;
 }
 
-.map[data-lit] .book[data-on],
+.map[data-lit] .dot[data-on],
 .map[data-lit] .section[data-on] {
   opacity: 1;
 }
 
-.book[data-picked] {
+.dot[data-picked] {
   stroke: var(--color-heading);
   stroke-width: 2.5;
 }
@@ -286,7 +286,7 @@
 @media (prefers-reduced-motion: reduce) {
   .branch,
   .link,
-  .book,
+  .dot,
   .section {
     transition: none;
   }

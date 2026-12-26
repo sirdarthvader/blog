@@ -24,7 +24,8 @@ export default function BlogIndex() {
     <Shell page={page}>
       <HomeBackLink />
       <PageHeader title="Writing">
-        {all.length} {all.length === 1 ? 'article' : 'articles'} on development, research, and ideas.
+        {all.length} {all.length === 1 ? 'article' : 'articles'} on development, research, and ideas.{' '}
+        <a href="/map/">See how they connect</a>
       </PageHeader>
 
       {allTags.length > 0 && (
