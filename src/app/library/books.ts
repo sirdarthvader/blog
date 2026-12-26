@@ -3,6 +3,15 @@
 // A link to an id that doesn't exist stops the build.
 
 export type Length = 'short' | 'medium' | 'long' | 'dip' | 'reference';
+/** How each length reads on the page. */
+export const LENGTHS: Record<Length, string> = {
+  short: 'Short read',
+  medium: 'Medium length',
+  long: 'Long read',
+  dip: 'One to dip into',
+  reference: 'Reference book',
+};
+
 export type Book = { id: string; title: string; author: string; length: Length };
 export type Section = {
   key: string;

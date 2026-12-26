@@ -11,10 +11,12 @@ const NARROW = '(max-width: 640px)';
 const STACKED = '(max-width: 960px)';
 const LINE = 13;
 
-export type Pick = { type: 'item' | 'section'; id: string } | null;
-export type OnPick = (next: Pick) => void;
+export type Pick = { type: 'item' | 'section' | 'route'; id: string } | null;
+export type OnPick = (next: Pick | { type: 'highlight'; id: string }) => void;
 /** A button that lights up some of the map. */
 export type Highlight = { key: string; name: string; links: MapLink[]; items: string[] };
+/** Dots to visit in order. The map draws the way from one to the next. */
+export type Route = { key: string; stops: string[] };
 export type Found = { id: string; note?: string };
 
 type Props = {
@@ -37,6 +39,9 @@ type Props = {
   itemDetails: (id: string, onPick: OnPick) => React.ReactNode;
   sectionDetails: (key: string, onPick: OnPick) => React.ReactNode;
   highlightDetails: (key: string, onPick: OnPick) => React.ReactNode;
+  routes?: Route[];
+  /** `step` is the stop you're at, and `onStep` moves to another one. */
+  routeDetails?: (key: string, step: number, onStep: (step: number) => void, onPick: OnPick) => React.ReactNode;
 };
 
 type Point = { x: number; y: number };
@@ -59,16 +64,37 @@ function curve(a: Point, b: Point, map: MapLayout) {
   return `M${a.x},${a.y}Q${x.toFixed(1)},${y.toFixed(1)} ${b.x},${b.y}`;
 }
 
+/** The part of the map on show. `zoom` 1 is all of it. */
+type View = { x: number; y: number; zoom: number };
+
+/** Moves in on a route. One that's too spread out to see up close is followed from stop to stop. */
+function viewOf(stops: string[] | null, step: number, map: MapLayout): View {
+  if (!stops) return { x: 0, y: 0, zoom: 1 };
+  const around = (ids: string[]): View => {
+    const xs = ids.map((id) => map.items[id].x);
+    const ys = ids.map((id) => map.items[id].y);
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // Leaves room around the dots for their titles.
+    const zoom = Math.max(1, Math.min(3, map.width / (right - left + 170), map.height / (bottom - top + 90)));
+    const place = (middle: number, size: number) => Math.max(0, Math.min(size - size / zoom, middle - size / zoom / 2));
+    return { x: place((left + right) / 2, map.width), y: place((top + bottom) / 2, map.height), zoom };
+  };
+  const whole = around(stops);
+  return whole.zoom >= 1.8 ? whole : around(stops.slice(Math.max(0, step - 1), step + 2));
+}
+
 type Box = { x: number; y: number; w: number; h: number };
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Finds room for the titles of the lit dots. A title that would cover something is left out. */
-function placeTitles(ids: string[], untitled: string[], picked: string, map: MapLayout, sections: MapSection[]) {
+function placeTitles(ids: string[], untitled: string[], picked: string, map: MapLayout, sections: MapSection[], view: View) {
+  // Text stays the same size on screen, so it takes up less of the map when zoomed in.
+  const k = 1 / view.zoom;
   const titleOf = new Map(sections.flatMap((section) => section.items.map((item) => [item.id, item.title])));
   const taken: Box[] = sections.map((section) => {
     const { x, y } = map.sections[section.key];
-    const w = Math.max(...section.label.map((line) => line.length)) * 7.4;
-    return { x: x - w / 2, y: y - section.label.length * 8, w, h: section.label.length * 16 };
+    const w = Math.max(...section.label.map((line) => line.length)) * 7.4 * k;
+    return { x: x - w / 2, y: y - section.label.length * 8 * k, w, h: section.label.length * 16 * k };
   });
   ids.forEach((id) => {
     const { x, y, r } = map.items[id];
@@ -79,33 +105,34 @@ function placeTitles(ids: string[], untitled: string[], picked: string, map: Map
     if (untitled.includes(id)) return [];
     const { x, y, r } = map.items[id];
     const text = shorten(titleOf.get(id)!);
-    const w = text.length * 6.5;
-    const h = 16;
+    const w = text.length * 6.5 * k;
+    const h = 16 * k;
     const spots: Box[] = [
-      { x: x + r + 5, y: y - h / 2, w, h },
-      { x: x - r - 5 - w, y: y - h / 2, w, h },
-      { x: x - w / 2, y: y + r + 3, w, h },
-      { x: x - w / 2, y: y - r - 3 - h, w, h },
-    ].map((box) => ({ ...box, x: Math.max(4, Math.min(map.width - w - 4, box.x)) }));
+      { x: x + r + 5 * k, y: y - h / 2, w, h },
+      { x: x - r - 5 * k - w, y: y - h / 2, w, h },
+      { x: x - w / 2, y: y + r + 3 * k, w, h },
+      { x: x - w / 2, y: y - r - 3 * k - h, w, h },
+    ].map((box) => ({ ...box, x: Math.max(view.x + 4 * k, Math.min(view.x + (map.width - 4) * k - w, box.x)) }));
     const clear = spots.find((spot) => !taken.some((box) => overlaps(spot, box)));
     const spot = clear ?? (id === picked ? spots[2] : undefined);
     if (!spot) return [];
     taken.push(spot);
-    return [{ id, text, x: spot.x + w / 2, y: spot.y + 12 }];
+    return [{ id, text, x: spot.x + w / 2, y: spot.y + 12 * k }];
   });
 }
 
 export default function MindMap(props: Props) {
-  const { sections, links, wide, tall, highlights, surprises, untitled = [] } = props;
+  const { sections, links, wide, tall, highlights, surprises, untitled = [], routes = [] } = props;
   const narrow = useSyncExternalStore(watchNarrow, () => window.matchMedia(NARROW).matches, () => false);
   const map = narrow ? tall : wide;
 
   const [picked, setPicked] = useState<Pick>(null);
   const [hovered, setHovered] = useState<Pick>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
   const [query, setQuery] = useState('');
   const root = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
+  const drawing = useRef<SVGGElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
   /** On small screens the panel sits under the map: bring its top into view, with the map still showing. */
@@ -116,10 +143,11 @@ export default function MindMap(props: Props) {
     if (top > wanted || top < 0) window.scrollBy({ top: top - wanted, behavior: 'smooth' });
   }
 
-  function pick(next: Pick) {
-    setPicked(next);
+  const pick: OnPick = (next) => {
+    setPicked(next?.type === 'highlight' ? null : next);
+    setHighlight(next?.type === 'highlight' ? next.id : null);
     setHovered(null);
-    setHighlight(null);
+    setStep(0);
     setQuery('');
     panel.current?.scrollTo(0, 0);
     // The button that was clicked may be gone now, so keep keyboard users in the panel.
@@ -127,13 +155,13 @@ export default function MindMap(props: Props) {
     if (next) requestAnimationFrame(revealPanel);
     // Keeps the address shareable: /library/#the-trial opens with that dot picked.
     history.replaceState(null, '', next?.type === 'item' ? `#${next.id}` : window.location.pathname);
-  }
+  };
 
-  // Open on the dot in the address, and let titles further down the page pick a dot here.
+  // Open on the dot in the address, and let links further down the page pick a dot or a route here.
   useEffect(() => {
-    const show = (id: string) => {
+    const show = (id: string, type: 'item' | 'route' = 'item') => {
       root.current?.scrollIntoView({ block: 'start' });
-      pick({ type: 'item', id });
+      pick({ type, id });
     };
     const fromAddress = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
@@ -141,10 +169,11 @@ export default function MindMap(props: Props) {
     };
     const onClick = (event: MouseEvent) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-      const id = (event.target as Element).closest<HTMLElement>('a[data-item]')?.dataset.item;
-      if (!id) return;
+      const { item, route } = (event.target as Element).closest<HTMLElement>('a[data-item], a[data-route]')?.dataset ?? {};
+      if (!item && !route) return;
       event.preventDefault();
-      show(id);
+      if (item) show(item);
+      else show(route!, 'route');
     };
     fromAddress();
     window.addEventListener('hashchange', fromAddress);
@@ -155,9 +184,17 @@ export default function MindMap(props: Props) {
     };
   }, [wide]);
 
+  // Keeps the stop you're at in sight when a route is longer than the panel.
+  useEffect(() => {
+    const stop = panel.current?.querySelector('[aria-current="step"]');
+    if (!stop) return;
+    const hidden = stop.getBoundingClientRect().bottom - panel.current!.getBoundingClientRect().bottom;
+    if (hidden > 0) panel.current!.scrollTop += hidden + 8;
+  }, [picked, step]);
+
   /** The dot or section name nearest the pointer, so small dots are easy to hit. */
   function nearest(event: React.PointerEvent | React.MouseEvent): Pick {
-    const matrix = svg.current?.getScreenCTM();
+    const matrix = drawing.current?.getScreenCTM();
     if (!matrix) return null;
     const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
 
@@ -179,7 +216,13 @@ export default function MindMap(props: Props) {
     return closest.distance < 20 / matrix.a ? item : null;
   }
 
-  const active = hovered ?? picked;
+  const stops = picked?.type === 'route' ? routes.find((route) => route.key === picked.id)!.stops : null;
+  // A route stays on the map while the pointer moves over other dots.
+  const active = stops ? picked : (hovered ?? picked);
+  const view = viewOf(stops, step, map);
+  const k = 1 / view.zoom;
+  /** The dot with a ring around it. */
+  const current = stops ? stops[step] : active?.type === 'item' ? active.id : null;
 
   /** Which dots and links stand out. Null means nothing is picked and all of them show. */
   const lit = useMemo(() => {
@@ -194,13 +237,14 @@ export default function MindMap(props: Props) {
       const inside = sections.find((section) => section.key === active.id)!.items.map((item) => item.id);
       return light(links.filter((l) => inside.includes(l.from) || inside.includes(l.to)), inside);
     }
+    if (stops) return light([], stops);
     const chosen = highlights.find((item) => item.key === highlight);
     return chosen ? light(chosen.links, chosen.items) : null;
-  }, [active, highlight, highlights, links, sections]);
+  }, [active, stops, highlight, highlights, links, sections]);
 
   const titles =
-    active?.type === 'item' && lit
-      ? placeTitles([...lit.items], untitled, active.id, map, sections)
+    current && lit
+      ? placeTitles([...new Set([current, ...(stops?.slice(step) ?? []), ...lit.items])], untitled, current, map, sections, view)
       : [];
 
   const words = query.trim().toLowerCase();
@@ -235,11 +279,7 @@ export default function MindMap(props: Props) {
               key={key}
               type="button"
               aria-pressed={highlight === key && !picked}
-              onClick={() => {
-                const next = highlight === key ? null : key;
-                pick(null);
-                setHighlight(next);
-              }}
+              onClick={() => pick(highlight === key ? null : { type: 'highlight', id: key })}
             >
               {name}
             </button>
@@ -249,14 +289,18 @@ export default function MindMap(props: Props) {
 
       <div className={s.stage} data-searching={results ? '' : undefined}>
         <svg
-          ref={svg}
           className={s.map}
           viewBox={`0 0 ${map.width} ${map.height}`}
           role="img"
           aria-label={props.description}
           data-lit={lit ? '' : undefined}
           style={{ cursor: hovered ? 'pointer' : undefined }}
-          onClick={(event) => pick(nearest(event))}
+          onClick={(event) => {
+            const next = nearest(event);
+            const stop = next?.type === 'item' ? (stops?.indexOf(next.id) ?? -1) : -1;
+            if (stop >= 0) setStep(stop);
+            else pick(next);
+          }}
           onPointerMove={(event) => {
             if (event.pointerType !== 'mouse') return;
             const next = nearest(event);
@@ -264,71 +308,88 @@ export default function MindMap(props: Props) {
           }}
           onPointerLeave={() => setHovered(null)}
         >
-          {sections.map((section) =>
-            section.items.map((item) => {
-              const from = map.sections[section.key];
-              const to = map.items[item.id];
-              return (
-                <line
-                  key={item.id}
-                  className={s.branch}
-                  data-on={lit?.items.has(item.id) ? '' : undefined}
-                  stroke={section.color}
-                  x1={from.x}
-                  y1={from.y}
-                  x2={to.x}
-                  y2={to.y}
-                />
-              );
-            }),
-          )}
-          {links.map((link) => (
-            <path
-              key={linkKey(link)}
-              className={s.link}
-              data-on={lit?.links.has(linkKey(link)) ? '' : undefined}
-              d={curve(map.items[link.from], map.items[link.to], map)}
-            />
-          ))}
-          {sections.map((section) =>
-            section.items.map(({ id }) => (
-              <circle
-                key={id}
-                className={s.dot}
-                data-on={lit?.items.has(id) ? '' : undefined}
-                data-picked={active?.id === id ? '' : undefined}
-                fill={section.color}
-                cx={map.items[id].x}
-                cy={map.items[id].y}
-                r={map.items[id].r}
+          <g
+            ref={drawing}
+            className={s.drawing}
+            style={{ transform: `scale(${view.zoom}) translate(${-view.x}px, ${-view.y}px)`, '--k': k } as React.CSSProperties}
+          >
+            {sections.map((section) =>
+              section.items.map((item) => {
+                const from = map.sections[section.key];
+                const to = map.items[item.id];
+                return (
+                  <line
+                    key={item.id}
+                    className={s.branch}
+                    data-on={lit?.items.has(item.id) ? '' : undefined}
+                    stroke={section.color}
+                    x1={from.x}
+                    y1={from.y}
+                    x2={to.x}
+                    y2={to.y}
+                  />
+                );
+              }),
+            )}
+            {links.map((link) => (
+              <path
+                key={linkKey(link)}
+                className={s.link}
+                data-on={lit?.links.has(linkKey(link)) ? '' : undefined}
+                d={curve(map.items[link.from], map.items[link.to], map)}
               />
-            )),
-          )}
-          {sections.map((section) => {
-            const { x, y } = map.sections[section.key];
-            const on = lit && section.items.some((item) => lit.items.has(item.id));
-            return (
-              <text key={section.key} className={s.section} data-on={on ? '' : undefined}>
-                {section.label.map((line, i) => (
-                  <tspan key={line} x={x} y={y + 4.5 + (i - (section.label.length - 1) / 2) * 15}>
-                    {line}
-                  </tspan>
-                ))}
+            ))}
+            {stops?.slice(1).map((id, i) => {
+              const d = curve(map.items[stops[i]], map.items[id], map);
+              return (
+                <g key={`${picked!.id} ${id}`}>
+                  <path className={s.way} d={d} />
+                  <path className={s.walked} d={d} pathLength={1} data-on={i < step ? '' : undefined} />
+                </g>
+              );
+            })}
+            {sections.map((section) =>
+              section.items.map(({ id }) => (
+                <circle
+                  key={id}
+                  className={s.dot}
+                  data-on={lit?.items.has(id) ? '' : undefined}
+                  data-picked={current === id ? '' : undefined}
+                  data-ahead={stops && stops.indexOf(id) > step ? '' : undefined}
+                  fill={section.color}
+                  cx={map.items[id].x}
+                  cy={map.items[id].y}
+                  r={map.items[id].r}
+                />
+              )),
+            )}
+            {sections.map((section) => {
+              const { x, y } = map.sections[section.key];
+              const on = lit && section.items.some((item) => lit.items.has(item.id));
+              return (
+                <text key={section.key} className={s.section} data-on={on ? '' : undefined}>
+                  {section.label.map((line, i) => (
+                    <tspan key={line} x={x} y={y + (4.5 + (i - (section.label.length - 1) / 2) * 15) * k}>
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+              );
+            })}
+            {titles.map((title) => (
+              <text
+                key={title.id}
+                className={s.title}
+                data-picked={current === title.id ? '' : undefined}
+                data-ahead={stops && stops.indexOf(title.id) > step ? '' : undefined}
+                x={title.x}
+                y={title.y}
+                fontSize={LINE * k}
+              >
+                {title.text}
               </text>
-            );
-          })}
-          {titles.map((title) => (
-            <text
-              key={title.id}
-              className={s.title}
-              data-picked={active?.id === title.id ? '' : undefined}
-              x={title.x}
-              y={title.y}
-              fontSize={LINE}
-            >
-              {title.text}
-            </text>
-          ))}
+            ))}
+          </g>
         </svg>
 
         <div className={s.panel} ref={panel} tabIndex={-1}>
@@ -352,6 +413,8 @@ export default function MindMap(props: Props) {
             props.itemDetails(picked.id, pick)
           ) : picked?.type === 'section' ? (
             props.sectionDetails(picked.id, pick)
+          ) : picked?.type === 'route' ? (
+            props.routeDetails!(picked.id, step, setStep, pick)
           ) : highlight ? (
             props.highlightDetails(highlight, pick)
           ) : (

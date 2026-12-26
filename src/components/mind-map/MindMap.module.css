@@ -82,8 +82,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.drawing {
+  transition: transform 700ms ease-in-out;
+}
+
 .branch {
-  stroke-width: 1;
+  stroke-width: calc(1px * var(--k));
   opacity: 0.35;
 }
 
@@ -129,16 +133,44 @@
   opacity: 1;
 }
 
+/* A route: dashes for the way ahead, and a line that draws itself as you walk it. */
+.way,
+.walked {
+  fill: none;
+  stroke-width: calc(1.6px * var(--k));
+}
+
+.way {
+  stroke: #8d8778;
+  stroke-dasharray: calc(2px * var(--k)) calc(5px * var(--k));
+}
+
+.walked {
+  stroke: #f8dc48;
+  stroke-width: calc(2.2px * var(--k));
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms ease-in-out;
+}
+
+.walked[data-on] {
+  stroke-dashoffset: 0;
+}
+
+.map[data-lit] .dot[data-ahead] {
+  opacity: 0.6;
+}
+
 .dot[data-picked] {
   stroke: var(--color-heading);
-  stroke-width: 2.5;
+  stroke-width: calc(2.5px * var(--k));
 }
 
 .section,
 .title {
   fill: var(--color-heading);
   stroke: var(--color-page);
-  stroke-width: 4px;
+  stroke-width: calc(4px * var(--k));
   stroke-linejoin: round;
   paint-order: stroke;
   text-anchor: middle;
@@ -147,8 +179,12 @@
 }
 
 .section {
-  font-size: 15px;
+  font-size: calc(15px * var(--k));
   font-weight: 600;
+}
+
+.title[data-ahead] {
+  opacity: 0.65;
 }
 
 .title[data-picked] {
@@ -275,7 +311,7 @@
   }
 
   .section {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--k));
   }
 
   .controls input {
@@ -287,7 +323,9 @@
   .branch,
   .link,
   .dot,
-  .section {
+  .section,
+  .walked,
+  .drawing {
     transition: none;
   }
 }
