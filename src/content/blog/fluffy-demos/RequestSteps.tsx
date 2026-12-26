@@ -1,5 +1,5 @@
 'use client';
-// One real request to a Fluffy 0.3.0 app, stage by stage. The values were recorded from its dev server.
+// One real request to a Fluffy 0.4.0 app, stage by stage. The values were recorded from its dev server.
 import { useState, type ReactNode } from 'react';
 import s from './demos.module.css';
 
@@ -47,7 +47,7 @@ const STEPS: Step[] = [
     result: (
       <>
         {'<body>\n  <div id="root"><article>…</article></div>\n  '}
-        <Handed>{'<script type="module" src="/@fluffy-ts/client-entry"></script>'}</Handed>
+        <Handed>{'<script type="module" src="/@fluffy/client-entry"></script>'}</Handed>
         {'\n</body>'}
       </>
     ),

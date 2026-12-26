@@ -1,5 +1,5 @@
 // Fluffy's own routing code, copied so the route demo can run it in the browser.
-// From @fluffy-ts/core 0.3.0: src/router/generateRoutes.ts and src/router/matchRoute.ts.
+// From @fluffy-ts/core 0.4.0: src/router/generateRoutes.ts and src/router/matchRoute.ts.
 // `depthSort` is the Phase 1 sort, from before the fix in 0.0.4.
 
 export type Route = { file: string; path: string };

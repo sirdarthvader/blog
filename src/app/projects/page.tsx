@@ -9,7 +9,7 @@ const page: PageMeta = {
   title: 'Projects',
   path: '/projects/',
   description:
-    'Things I build to understand how software works, including fluffy-ts, a small React framework for learning routing, SSR and hydration.',
+    'Things I build to understand how software works, including Fluffy, a small React framework for learning routing, SSR and hydration.',
 };
 
 export const metadata = pageMetadata(page);

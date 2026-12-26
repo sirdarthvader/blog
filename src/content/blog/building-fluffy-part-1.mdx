@@ -11,7 +11,7 @@ import HydrationDemo from './fluffy-demos/HydrationDemo';
 import RequestSteps from './fluffy-demos/RequestSteps';
 import RouteLab from './fluffy-demos/RouteLab';
 
-Fluffy is a tiny React framework I'm building to learn how frameworks like Next.js work underneath. It's named after my dog. I build web apps on Next.js every day, and most of what the framework does happens out of sight: a file turns into a route, the server sends HTML, and the browser somehow takes that HTML over. I wanted to build each of those pieces myself, small enough that the whole thing can be read in one sitting. On npm the packages are published as `fluffy-ts`.
+Fluffy is a tiny React framework I'm building to learn how frameworks like Next.js work underneath. It's named after my dog. I build web apps on Next.js every day, and most of what the framework does happens out of sight: a file turns into a route, the server sends HTML, and the browser somehow takes that HTML over. I wanted to build each of those pieces myself, small enough that the whole thing can be read in one sitting. On npm the packages live under `@fluffy-ts`.
 
 Phase 1 is small on purpose. It answers one question:
 
@@ -21,7 +21,9 @@ The answer is a few hundred lines of TypeScript. The rest of this post follows o
 
 You can poke at it as you read. Three parts of this page run: one request you can step through, the router, and a small page that React hydrates in front of you.
 
-Fluffy has moved on since Phase 1, and the current release is 0.3.0. The code below is still Phase 1's, because it's the shortest version to read. Where something has changed since, I say so.
+Fluffy has moved on since Phase 1, and the current release is 0.4.0. The code below is still Phase 1's, because it's the shortest version to read. Where something has changed since, I say so.
+
+One change is all over the code. Phase 1 called itself `fluffy-ts` everywhere, and 0.4.0 shortened that to `fluffy`, except in the npm package names. So `/@fluffy-ts/client-entry` below is `/@fluffy/client-entry` in an app you create today.
 
 ## What Phase 1 does, and what it doesn't
 
@@ -33,6 +35,8 @@ cd my-app
 pnpm install
 pnpm dev
 ```
+
+If pnpm 11 stops with `ERR_PNPM_IGNORED_BUILDS`, run `pnpm approve-builds esbuild`, then `pnpm dev` again.
 
 Phase 1 gives you:
 
@@ -283,9 +287,21 @@ These are still open:
 
 The later phases went into making Fluffy easier to look inside. Every request now runs through five named stages: discover, match, render, document and hydrate. They're the same five you stepped through above. In an app of your own, you can:
 
-- **See the trace.** `pnpm dev --trace` prints what each stage did for every request. The same trace opens in the browser, from the "trace" button at the bottom right of the page.
-- **Break one stage.** Add `?fluffy=no-hydrate`, `no-ssr`, `slow-js` or `mismatch` to any URL. They're the choices from the hydration demo, on your own page.
-- **Replace one stage.** `pnpm fluffy lab match` creates a file where you write your own route matcher, and the dev server uses yours until you delete it. `pnpm fluffy lab test match` tells you which cases you still get wrong. There's a lab for each stage.
+- **See the trace.** Click the "trace" button at the bottom right of any page. It steps through the request that made that page, and shows each stage's input, output, time and source code. `pnpm dev --trace` prints the same trace in the terminal.
+- **Break one stage.** Add `?fluffy=no-hydrate`, `no-ssr`, `slow-js` or `mismatch` to any URL, or click one in the trace panel. They're the choices from the hydration demo, on your own page.
+- **Replace one stage.** `pnpm fluffy lab match` creates `labs/match.mjs`, where you write your own route matcher. The dev server uses it straight away, so every page is a 404 until you write it. `pnpm fluffy lab test match` starts at 2 of 7 cases. Pass all 7 and your pages are back, running on your router. Delete the file to go back to Fluffy's. There's a lab for each stage.
+
+Here's the trace panel on `/blog/hello`, stopped at the match stage:
+
+<img
+  src="/images/fluffy-trace-panel.png"
+  width="1800"
+  height="1120"
+  loading="lazy"
+  alt="The trace panel on /blog/hello. The match stage took /blog/hello and 2 routes, and returned /blog/:slug with the param slug set to hello. Its source code is shown below."
+/>
+
+The [Fluffy website](https://sirdarthvader.github.io/fluffy/) has a short guide to all three.
 
 ## The parts around the framework
 
@@ -315,6 +331,6 @@ Publishing uses npm trusted publishing, so there's no npm token stored in the re
 
 ## Next: data
 
-The next phase is about data. A page will be able to export `getServerProps`. The server will run it with the URL params and put the result into the HTML. The browser will then hydrate with that same data instead of fetching it again.
+The next piece of the framework is data. That's Phase 7 on the [roadmap](https://github.com/sirdarthvader/fluffy/blob/main/ROADMAP.md). A page will be able to export `getServerProps`. The server will run it with the URL params and put the result into the HTML. The browser will then hydrate with that same data instead of fetching it again.
 
 That's where the `isSSR` flag gets used. It's also where the hydration rule from the experiment above, same inputs on both sides, turns into the whole design problem.

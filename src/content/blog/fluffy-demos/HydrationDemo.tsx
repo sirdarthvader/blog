@@ -1,6 +1,6 @@
 'use client';
 // A small page that is really hydrated by React, inside the post. Only the network delay is made up.
-// The server HTML is what Fluffy 0.3.0 sent for this page, and the choices are its ?fluffy= switches.
+// The server HTML is what Fluffy 0.4.0 sent for this page, and the choices are its ?fluffy= switches.
 import { useEffect, useRef, useState } from 'react';
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import s from './demos.module.css';

@@ -1,7 +1,7 @@
 ---
 title: "Building Fluffy"
 description: "A living map of the tiny React framework I am building to understand routing, SSR, and hydration."
-updatedAt: 2026-09-20
+updatedAt: 2026-12-26
 tags: ["fluffy", "react", "frameworks"]
 order: 3
 ---
@@ -21,6 +21,7 @@ Fluffy owns the framework layer:
 - CLI commands
 - app scaffolding
 - examples that exercise the public contract
+- tools for looking inside a request
 
 Fluffy does not need to own everything:
 
@@ -42,22 +43,32 @@ The project is also a writing exercise. Each phase should leave behind a clearer
 
 ## Current Shape
 
-Phase 1 is about proving one complete path:
+The current release is 0.4.0. Every page request runs through five named stages:
 
 ```txt
-src/pages/index.tsx
+src/pages/blog/[slug].tsx
         |
         v
-route discovery
+discover   files in src/pages -> routes
         |
         v
-request "/" -> route match -> Vite SSR load -> renderToString
+match      /blog/hello -> /blog/:slug, params { slug: "hello" }
         |
         v
-HTML + client entry
+render     page component + params -> HTML
         |
         v
-browser imports same page -> hydrateRoot(...)
+document   HTML + client entry -> full page
+        |
+        v
+hydrate    browser imports same page -> hydrateRoot(...)
 ```
 
-That is the smallest version of the framework that can teach the core idea.
+Phase 1 proved that path worked. Phases 2 to 6 made it something you can take apart: a trace of each stage, switches that change one, and labs where you replace one with your own code.
+
+## What Comes Next
+
+- **Route data.** A page loads data on the server, and the browser hydrates with that same data instead of fetching it again.
+- **Production build.** `fluffy build` and `fluffy start`. So far Fluffy is a dev server only.
+
+The first post, [Building Fluffy, Part 1](/blog/building-fluffy-part-1/), follows one request through all five stages.

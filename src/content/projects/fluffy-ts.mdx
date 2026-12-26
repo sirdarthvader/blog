@@ -1,6 +1,6 @@
 ---
-title: "fluffy-ts"
-description: "A tiny learning-focused React framework for understanding file-based routing, server rendering, hydration, CLI tooling, and package publishing."
+title: "Fluffy"
+description: "A small React framework for learning how routing, server rendering and hydration fit together. See every stage of a page request, switch one off, or replace it with your own code."
 publishedAt: 2026-09-20
 tags: ["fluffy", "react", "frameworks", "typescript", "npm"]
 github: "https://github.com/sirdarthvader/fluffy"
@@ -10,49 +10,68 @@ draft: false
 
 ## Overview
 
-fluffy-ts is a small React framework built for learning.
+Fluffy is a small React framework built for learning. It's named after my dog.
 
 It is not trying to compete with production frameworks. The goal is more useful
-than that: rebuild one complete vertical slice slowly enough that the parts
-become visible.
-
-The first milestone answers one question:
+than that: rebuild the parts slowly enough that they become visible. It started
+with one question:
 
 > What has to happen for a file in `src/pages` to become server-rendered HTML
 > and then hydrate in the browser?
 
-## What it includes
+The current release is 0.4.0.
 
-The project is split into a few focused packages:
+## Try it
 
-- `@fluffy-ts/core` owns routing, SSR, hydration, and the development server.
-- `@fluffy-ts/cli` exposes developer commands such as `fluffy dev`.
-- `@fluffy-ts/create-app` scaffolds new projects.
-
-Vite owns the bundling and dev-server substrate. React owns rendering. fluffy-ts
-owns the framework stitching: route discovery, request handling, rendering,
-client entry generation, and the browser hydration path.
-
-## Phase 1
-
-Phase 1 is the smallest useful framework loop:
-
-```txt
-create app
-    |
-    v
-fluffy dev
-    |
-    v
-src/pages/index.tsx
-    |
-    v
-server render -> HTML -> client entry -> hydrateRoot
+```sh
+pnpm dlx @fluffy-ts/create-app@latest my-app
+cd my-app
+pnpm install
+pnpm dev
 ```
 
-That path now exists as a working slice, with tests, an example app fixture,
-Changesets, GitHub workflow automation, and npm publishing infrastructure around
-it.
+If pnpm 11 stops with `ERR_PNPM_IGNORED_BUILDS`, run `pnpm approve-builds esbuild`,
+then `pnpm dev`.
+
+## Five stages
+
+Every page request runs through the same five stages:
+
+1. **Discover** turns the files in `src/pages` into a list of routes.
+2. **Match** picks the route for the URL and reads its params.
+3. **Render** runs the page component on the server and returns HTML.
+4. **Document** wraps that HTML in a full page, with the script that loads the browser code.
+5. **Hydrate** runs in the browser, where React attaches event handlers to the HTML.
+
+There are three ways to look inside them:
+
+- **Trace.** Every page has a trace button that steps through its own request and
+  shows each stage's input, output, time and source code.
+- **Switches.** `?fluffy=no-hydrate`, `no-ssr`, `slow-js` or `mismatch` changes one
+  stage, so you can see what it was doing.
+- **Labs.** `pnpm fluffy lab match` lets you replace a stage with your own code, and
+  `pnpm fluffy lab test match` checks it. There is one lab per stage.
+
+## Packages
+
+- `@fluffy-ts/core` owns routing, server rendering, hydration and the development server.
+- `@fluffy-ts/cli` has the `fluffy dev` and `fluffy lab` commands, and the trace panel.
+- `@fluffy-ts/create-app` creates new projects.
+
+Vite does the bundling and React does the rendering. Fluffy is the part in between.
+
+## What's done and what's next
+
+- **Phase 1, done.** Scaffolding, dev server, routes, server rendering and hydration.
+- **Phase 2, done.** Pages receive the params from their URL.
+- **Phases 3 to 6, done.** Named stages, the trace panel, four switches and five labs.
+- **Phase 7, next.** Loading data on the server and handing it to the browser.
+- **Phase 8, planned.** Production build.
+
+Version 0.4.0 also shortened the name in the code from `fluffy-ts` to `fluffy`. The
+npm packages kept their names. If you import from `@fluffy-ts/core`,
+`createFluffyTsDevServer`, `FluffyTsConfig` and `FluffyTsRoute` are now
+`createFluffyDevServer`, `FluffyConfig` and `FluffyRoute`.
 
 ## Writing
 
@@ -60,7 +79,3 @@ I am writing about the build as I go:
 
 - [Building Fluffy](/notes/building-fluffy/)
 - [Building Fluffy, Part 1: The Smallest Useful React Framework](/blog/building-fluffy-part-1/)
-
-The long-term idea is to turn the framework into both a working package and a
-teaching artifact: something small enough to inspect, but real enough to explain
-why frameworks are shaped the way they are.
