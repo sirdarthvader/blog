@@ -3,8 +3,8 @@
 // and lines between books that connect. Picking a book lights up its connections
 // and lists the reasons beside the map.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { bookById, books, links, sections, type Link, type LinkKind, type Section } from '@/lib/library';
-import type { MapLayout } from '@/lib/libraryLayout';
+import { bookById, books, links, sections, type Link, type LinkKind, type Section } from './books';
+import type { MapLayout } from './mapLayout';
 import s from './LibraryMap.module.css';
 
 const KINDS: { kind: LinkKind; name: string }[] = [

@@ -1,5 +1,5 @@
 // Alternative Mithila designs for the homepage art, kept for later.
-// The live art is src/components/MithilaMemory.tsx.
+// The live art is src/app/_home/MithilaMemory.tsx.
 // Run `node design/madhubani/draw.mjs` to redraw the SVGs next to this file.
 import fs from 'node:fs';
 import path from 'node:path';

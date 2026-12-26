@@ -1,4 +1,4 @@
-import TagList from './TagList';
+import TagList from '@/components/TagList';
 import s from './ProjectCard.module.css';
 
 type Props = {

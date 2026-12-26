@@ -1,9 +1,9 @@
 import HomeBackLink from '@/components/HomeBackLink';
-import LibraryMap from '@/components/LibraryMap';
+import LibraryMap from './LibraryMap';
 import PageHeader from '@/components/PageHeader';
 import Shell from '@/components/Shell';
-import { bookById, books, opposing, paths, sections, type Length } from '@/lib/library';
-import { layoutMap } from '@/lib/libraryLayout';
+import { bookById, books, opposing, paths, sections, type Length } from './books';
+import { layoutMap } from './mapLayout';
 import { pageMetadata, type PageMeta } from '@/lib/site';
 import s from './library.module.css';
 

@@ -1,4 +1,4 @@
-import MithilaMemory from '@/components/MithilaMemory';
+import MithilaMemory from './_home/MithilaMemory';
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';

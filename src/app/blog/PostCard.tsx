@@ -1,4 +1,4 @@
-import FormattedDate from './FormattedDate';
+import FormattedDate from '@/components/FormattedDate';
 
 type Props = {
   title: string;

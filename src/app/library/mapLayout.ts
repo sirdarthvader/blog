@@ -1,7 +1,7 @@
 // Works out where everything sits on the library map. Runs while the page is built,
 // so the browser gets fixed positions and the map never shifts around.
 import { forceCollide, forceLink, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-import { books, links, sections } from './library';
+import { books, links, sections } from './books';
 
 export type MapLayout = {
   width: number;

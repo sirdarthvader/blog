@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import FormattedDate from '@/components/FormattedDate';
-import GiscusComments from '@/components/GiscusComments';
+import GiscusComments from './GiscusComments';
 import Shell from '@/components/Shell';
 import TagList from '@/components/TagList';
 import { getCollection, getEntry, renderEntry } from '@/lib/content';

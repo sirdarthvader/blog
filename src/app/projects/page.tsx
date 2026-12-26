@@ -1,6 +1,6 @@
 import HomeBackLink from '@/components/HomeBackLink';
 import PageHeader from '@/components/PageHeader';
-import ProjectCard from '@/components/ProjectCard';
+import ProjectCard from './ProjectCard';
 import Shell from '@/components/Shell';
 import { getCollection } from '@/lib/content';
 import { pageMetadata, type PageMeta } from '@/lib/site';
