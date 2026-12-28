@@ -24,7 +24,7 @@ export default function ProjectsIndex() {
     <Shell page={page}>
       <HomeBackLink />
       <PageHeader title="Projects">
-        {projects.length} {projects.length === 1 ? 'project' : 'projects'} — things I&apos;ve built and shipped.
+        Things I&apos;ve built, mostly to find out how something works.
       </PageHeader>
 
       {allTags.length > 0 && (

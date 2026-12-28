@@ -8,7 +8,7 @@ const page: PageMeta = {
   title: 'Notes',
   path: '/notes/',
   description:
-    'Shorter working notes from what I am building: decisions, dead ends and small lessons, plus an archive of my older freeCodeCamp articles.',
+    "Things that aren't quite posts, like the articles I wrote on Medium before I had this site.",
 };
 
 export const metadata = pageMetadata(page);
@@ -21,7 +21,7 @@ export default function NotesIndex() {
   return (
     <Shell page={page}>
       <HomeBackLink />
-      <PageHeader title="Notes">Evergreen maps, working principles, and ideas I expect to keep revisiting.</PageHeader>
+      <PageHeader title="Notes">Things that aren&apos;t quite posts. Right now that&apos;s my old Medium articles.</PageHeader>
 
       <div className="flex flex-col">
         {notes.map((note) => (

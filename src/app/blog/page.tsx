@@ -10,7 +10,7 @@ const page: PageMeta = {
   title: 'Writing',
   path: '/blog/',
   description:
-    'Long-form writing on how web frameworks, build tools and systems work underneath, explained from first principles and backed by real code.',
+    'Short posts about how web frameworks work underneath, mostly from building a small one of my own.',
 };
 
 export const metadata = pageMetadata(page);
@@ -24,7 +24,7 @@ export default function BlogIndex() {
     <Shell page={page}>
       <HomeBackLink />
       <PageHeader title="Writing">
-        {all.length} {all.length === 1 ? 'article' : 'articles'} on development, research, and ideas.{' '}
+        {all.length} {all.length === 1 ? 'post' : 'posts'}, mostly about how web frameworks work.{' '}
         <a href="/map/">See how they connect</a>
       </PageHeader>
 
@@ -41,9 +41,9 @@ export default function BlogIndex() {
         </div>
       )}
 
-      <section className="mt-8" aria-labelledby="articles-heading">
-        <h2 id="articles-heading" className="mb-3 text-base font-medium text-heading">
-          Articles
+      <section className="mt-8" aria-labelledby="posts-heading">
+        <h2 id="posts-heading" className="mb-3 text-base font-medium text-heading">
+          Posts
         </h2>
         {posts.length > 0 ? (
           <div className="flex flex-col">

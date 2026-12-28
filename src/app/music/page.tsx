@@ -7,7 +7,7 @@ import Listening from './Listening';
 const page: PageMeta = {
   title: 'Music',
   path: '/music/',
-  description: 'What Ashish Nandan Singh is listening to: the song that is on now, and this month’s top songs and artists.',
+  description: 'What I’m listening to now, my top songs and artists this month, and a pond where you can leave me a song.',
 };
 
 export const metadata = pageMetadata(page);

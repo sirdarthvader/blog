@@ -1,6 +1,6 @@
 ---
 title: "Fluffy"
-description: "A small React framework for learning how routing, server rendering and hydration fit together. See every stage of a page request, switch one off, or replace it with your own code."
+description: "A small React framework I'm building to see how the big ones work. You can watch every step of a page load, switch one off, or swap in your own code."
 publishedAt: 2026-09-20
 tags: ["fluffy", "react", "frameworks", "typescript", "npm"]
 github: "https://github.com/sirdarthvader/fluffy"
@@ -8,12 +8,8 @@ url: "https://sirdarthvader.github.io/fluffy/"
 draft: false
 ---
 
-## Overview
-
-Fluffy is a small React framework built for learning. It's named after my dog.
-
-It isn't meant to replace Next.js. I'm building it to find out how frameworks like
-that work. The current release is 0.4.0.
+Fluffy is a small React framework, named after my dog. I'm building it to find out how
+frameworks like Next.js work, not to replace them. The current release is 0.4.0.
 
 ## Try it
 
@@ -48,24 +44,19 @@ There are three ways to look inside them:
 
 ## Packages
 
-- `@fluffy-ts/core` owns routing, server rendering, hydration and the development server.
+- `@fluffy-ts/core` handles routing, server rendering, hydration and the development server.
 - `@fluffy-ts/cli` has the `fluffy dev` and `fluffy lab` commands, and the trace panel.
 - `@fluffy-ts/create-app` creates new projects.
 
 Vite does the bundling and React does the rendering. Fluffy is the part in between.
 
-## What's done and what's next
+## What works so far
 
-- **Phase 1, done.** Scaffolding, dev server, routes, server rendering and hydration.
-- **Phase 2, done.** Pages receive the params from their URL.
-- **Phases 3 to 6, done.** Named stages, the trace panel, four switches and five labs.
-- **Phase 7, next.** Loading data on the server and handing it to the browser.
-- **Phase 8, planned.** Production build.
+Pages, URL params, server rendering and hydration all work, and so do the trace panel,
+the switches and the labs.
 
-Version 0.4.0 also shortened the name in the code from `fluffy-ts` to `fluffy`. The
-npm packages kept their names. If you import from `@fluffy-ts/core`,
-`createFluffyTsDevServer`, `FluffyTsConfig` and `FluffyTsRoute` are now
-`createFluffyDevServer`, `FluffyConfig` and `FluffyRoute`.
+Pages can't load data yet. That's next. There's no production build either, so for now
+Fluffy only runs on your own machine.
 
 ## Writing
 
