@@ -1,4 +1,5 @@
 import Shell from '@/components/Shell';
+import SoundSwitch from '@/components/SoundSwitch';
 import { getCollection } from '@/lib/content';
 import { getTopPosts } from '@/lib/links';
 import { pageMetadata, type PageMeta } from '@/lib/site';
@@ -13,24 +14,6 @@ const page: PageMeta = {
 };
 
 export const metadata = pageMetadata(page);
-
-const mediumArticles = [
-  {
-    title: 'An intro to Webpack: what it is and how to use it',
-    href: 'https://medium.com/free-code-camp/an-intro-to-webpack-what-it-is-and-how-to-use-it-8304ecdc3c60',
-    date: 'January 2019',
-  },
-  {
-    title: 'How to deploy a React app with an Express server on Heroku',
-    href: 'https://medium.com/free-code-camp/how-to-deploy-a-react-app-with-an-express-server-on-heroku-32244fe5a250',
-    date: 'December 2018',
-  },
-  {
-    title: 'Learn how to manipulate the DOM by building a simple JavaScript color game',
-    href: 'https://medium.com/free-code-camp/learn-how-to-manipulate-the-dom-by-building-a-simple-javascript-color-game-1a3aec1d109a',
-    date: 'June 2018',
-  },
-];
 
 const track = (event: string, params: Record<string, string>) => ({
   'data-track': event,
@@ -71,6 +54,12 @@ export default function Home() {
     <Shell page={page} wide>
       <div className="grid grid-cols-[1fr] items-start gap-12 min-[821px]:grid-cols-[minmax(0,40rem)_minmax(24rem,32rem)] min-[821px]:gap-[clamp(3.5rem,7vw,6rem)]">
         <div>
+          <nav className="mb-9 flex flex-wrap gap-x-5 gap-y-1" aria-label="Pages">
+            <a href="/library/">Library</a>
+            <a href="/music/">Music</a>
+            <a href="/projects/">Projects</a>
+          </nav>
+
           <h1 className="mb-9 text-[clamp(2.6rem,6vw,4.5rem)] leading-none font-medium text-heading">
             Ashish Nandan Singh
           </h1>
@@ -106,26 +95,6 @@ export default function Home() {
           <ListeningTo />
 
           <Section
-            id="notes-heading"
-            title="Notes"
-            more={
-              <a className={moreLink} href="/notes/" {...track('homepage_note_click', { note: 'all_notes' })}>
-                All notes
-              </a>
-            }
-          >
-            <ul className="list-[square] columns-1 gap-x-10 pl-[1.1rem] min-[561px]:columns-2">
-              {notes.map((note) => (
-                <li key={note.id} className="mb-[0.55rem] break-inside-avoid pl-1">
-                  <a href={`/notes/${note.id}/`} {...track('homepage_note_click', { note: note.id })}>
-                    {note.data.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <Section
             id="blogs-heading"
             title="Writing"
             more={
@@ -152,36 +121,26 @@ export default function Home() {
           </Section>
 
           <Section
-            id="medium-heading"
-            title="From Medium"
+            id="notes-heading"
+            title="Notes"
             more={
-              <a className={moreLink} href="/notes/medium-archive/">
-                Full archive
+              <a className={moreLink} href="/notes/" {...track('homepage_note_click', { note: 'all_notes' })}>
+                All notes
               </a>
             }
           >
-            <div className={list}>
-              {mediumArticles.map((article) => (
-                <a
-                  key={article.href}
-                  className={row}
-                  href={article.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  {...track('medium_archive_click', { article: article.title })}
-                >
-                  <span>{article.title}</span>
-                  <time className={rowDate}>{article.date}</time>
-                </a>
+            <ul className="list-[square] columns-1 gap-x-10 pl-[1.1rem] min-[561px]:columns-2">
+              {notes.map((note) => (
+                <li key={note.id} className="mb-[0.55rem] break-inside-avoid pl-1">
+                  <a href={`/notes/${note.id}/`} {...track('homepage_note_click', { note: note.id })}>
+                    {note.data.title}
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </Section>
 
           <section className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-md" aria-label="Elsewhere">
-            <a href="/about/">About</a>
-            <a href="/library/">Library</a>
-            <a href="/music/">Music</a>
-            <a href="/projects/">Projects</a>
             <a href="https://github.com/sirdarthvader" target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
@@ -196,6 +155,9 @@ export default function Home() {
           aria-label="Madhubani memory"
         >
           <MithilaMemory variant="color" />
+          <p className="mt-2 text-center text-sm text-muted">
+            <SoundSwitch />
+          </p>
         </aside>
       </div>
     </Shell>

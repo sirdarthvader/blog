@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import Water from '@/components/Water';
 import { dorsalFin, finHatch, fishBody, fishScales, fishTail, tailHatch, ventralFin } from '@/lib/mithilaFish';
 import s from './MithilaMemory.module.css';
 
@@ -76,11 +77,13 @@ const corners = [
 
 // Sun
 const sun = { x: 210, y: 116 };
-const sunRays = Array.from({ length: 16 }, (_, i) => {
-  const deg = i * 22.5;
-  const a = (deg * Math.PI) / 180;
-  return petal(sun.x + Math.sin(a) * 35, sun.y - Math.cos(a) * 35, deg, i % 2 ? 15 : 22, 4.2);
-});
+// Every ray points up and is then turned into place, so that it can stretch along its own length.
+const sunRays = Array.from({ length: 16 }, (_, i) => ({
+  turn: `rotate(${i * 22.5} ${sun.x} ${sun.y})`,
+  outline: petal(sun.x, sun.y - 35, 0, i % 2 ? 15 : 22, 4.2).outline,
+}));
+// A streak of light that shoots out between two rays. It only shows while the sun is moving.
+const sunLight = `M${sun.x} ${sun.y - 58}v-9`;
 const sunDots = Array.from({ length: 12 }, (_, i) => {
   const a = (i * Math.PI) / 6;
   return [sun.x + Math.cos(a) * 15, sun.y + Math.sin(a) * 15];
@@ -122,7 +125,11 @@ const water = [
   { y: 484, from: 52, count: 16 },
   { y: 498, from: 62, count: 15 },
   { y: 512, from: 52, count: 16 },
-].flatMap(({ y, from, count }) => Array.from({ length: count }, (_, i) => `M${from + i * 20} ${y}q10 -10 20 0`));
+].map(({ y, from, count }) => ({
+  // One wave more than fits. The clip hides it until the row flows along.
+  waves: Array.from({ length: count + 1 }, (_, i) => `M${from + i * 20} ${y}q10 -10 20 0`),
+  clip: { x: from - 1, y: y - 7, width: count * 20 + 2, height: 9 },
+}));
 
 /** A shape drawn twice: the wide coloured line, then the thin gap line on top. */
 function Double({ d }: { d: string }) {
@@ -140,135 +147,158 @@ export default function MithilaMemory({
 }: Props) {
   return (
     <figure className={`${s.memory} ${variant === 'color' ? s.color : ''}`}>
-      <svg viewBox="0 0 420 560" role="img" aria-labelledby="mithila-title mithila-desc">
-        <title id="mithila-title">Mithila-inspired painting from Madhubani, Bihar</title>
-        <desc id="mithila-desc">
-          A line illustration in the Mithila style: a sun at the top, two fish facing each other, a lotus rising from
-          water, vines up both sides and a border of triangles.
-        </desc>
+      <div className="relative w-full">
+        <svg viewBox="0 0 420 560" role="img" aria-labelledby="mithila-title mithila-desc">
+          <title id="mithila-title">Mithila-inspired painting from Madhubani, Bihar</title>
+          <desc id="mithila-desc">
+            A line illustration in the Mithila style: a sun at the top, two fish facing each other, a lotus rising from
+            water, vines up both sides and a border of triangles.
+          </desc>
 
-        <defs>
-          <clipPath id="mithila-fish-body">
-            <path d={fishBody} />
-          </clipPath>
-        </defs>
+          <defs>
+            <clipPath id="mithila-fish-body">
+              <path d={fishBody} />
+            </clipPath>
+            <clipPath id="mithila-water">
+              {water.map(({ clip }) => (
+                <rect key={clip.y} {...clip} />
+              ))}
+            </clipPath>
+          </defs>
 
-        <g className={s.frame}>
-          <rect x="18" y="18" width="384" height="524" />
-          <rect x="40" y="40" width="340" height="480" />
-        </g>
+          <g className={s.frame}>
+            <rect x="18" y="18" width="384" height="524" />
+            <rect x="40" y="40" width="340" height="480" />
+          </g>
 
-        <g className={s.border}>
-          {borderOuter.map((d, i) => (
-            <path key={i} d={d} />
-          ))}
-          {borderInner.map((d, i) => (
-            <path key={i} className={s.hatch} d={d} />
-          ))}
-        </g>
+          <g className={s.border}>
+            {borderOuter.map((d, i) => (
+              <path key={i} d={d} />
+            ))}
+            {borderInner.map((d, i) => (
+              <path key={i} className={s.hatch} d={d} />
+            ))}
+          </g>
 
-        <g className={s.corners}>
-          {corners.map(([x, y], i) => (
-            <Fragment key={i}>
-              <circle className={s.line} cx={x} cy={y} r="6.5" />
-              <circle className={s.gap} cx={x} cy={y} r="6.5" />
-              <circle className={s.dot} cx={x} cy={y} r="2" />
-            </Fragment>
-          ))}
-        </g>
-
-        <g className={s.sun}>
-          {sunRays.map((ray, i) => (
-            <Double key={i} d={ray.outline} />
-          ))}
-          <circle className={s.line} cx={sun.x} cy={sun.y} r="29" />
-          <circle className={s.gap} cx={sun.x} cy={sun.y} r="29" />
-          <circle className={s.hatch} cx={sun.x} cy={sun.y} r="21" />
-          {sunDots.map(([x, y], i) => (
-            <circle key={i} className={s.dot} cx={x} cy={y} r="1.7" />
-          ))}
-          <circle className={`${s.dot} ${s.sunCore}`} cx={sun.x} cy={sun.y} r="7" />
-        </g>
-
-        {(['left', 'right'] as const).map((side) => (
-          <g
-            key={side}
-            className={s.vine}
-            transform={side === 'right' ? 'translate(420 0) scale(-1 1)' : undefined}
-          >
-            <Double d={vineStem} />
-            {vineLeaves.map((leaf, i) => (
+          <g className={s.corners}>
+            {corners.map(([x, y], i) => (
               <Fragment key={i}>
-                <Double d={leaf.outline} />
-                <path className={s.hatch} d={leaf.rib} />
+                <circle className={s.line} cx={x} cy={y} r="6.5" />
+                <circle className={s.gap} cx={x} cy={y} r="6.5" />
+                <circle className={s.dot} cx={x} cy={y} r="2" />
               </Fragment>
             ))}
-            <circle className={s.line} cx="64" cy="181" r="4" />
-            <circle className={s.gap} cx="64" cy="181" r="4" />
           </g>
-        ))}
 
-        {(['left', 'right'] as const).map((side) => (
-          <g
-            key={side}
-            className={side === 'left' ? s.fishLeft : s.fishRight}
-            transform={side === 'right' ? 'translate(420 0) scale(-1 1)' : undefined}
-          >
-            <g clipPath="url(#mithila-fish-body)">
-              {fishScales.map((d, i) => (
-                <path key={i} className={s.hatch} d={d} />
+          <g className={s.sun}>
+            <g className={s.turning}>
+              {sunRays.map((ray, i) => (
+                <g key={i} transform={ray.turn} className={i % 2 ? s.late : undefined}>
+                  <g className={s.ray}>
+                    <Double d={ray.outline} />
+                  </g>
+                  <g transform={`rotate(11.25 ${sun.x} ${sun.y})`}>
+                    <path className={s.light} d={sunLight} />
+                  </g>
+                </g>
+              ))}
+              {sunDots.map(([x, y], i) => (
+                <circle key={i} className={s.dot} cx={x} cy={y} r="1.7" />
               ))}
             </g>
-            {[dorsalFin, ventralFin, fishTail].map((d) => (
-              <Double key={d} d={d} />
-            ))}
-            {[...finHatch, ...tailHatch].map((d) => (
-              <path key={d} className={s.hatch} d={d} />
-            ))}
-            <Double d={fishBody} />
-            <path d="M176 250Q166 272 176 294" />
-            <circle className={s.line} cx="186" cy="266" r="5.5" />
-            <circle className={s.gap} cx="186" cy="266" r="5.5" />
-            <circle className={`${s.dot} ${s.eye}`} cx="187" cy="266" r="2.2" />
+            <circle className={s.line} cx={sun.x} cy={sun.y} r="29" />
+            <circle className={s.gap} cx={sun.x} cy={sun.y} r="29" />
+            <circle className={s.hatch} cx={sun.x} cy={sun.y} r="21" />
+            <circle className={`${s.dot} ${s.sunCore}`} cx={sun.x} cy={sun.y} r="7" />
           </g>
-        ))}
 
-        <g className={s.meeting}>
-          {[262, 272, 282].map((y) => (
-            <circle key={y} className={s.dot} cx="210" cy={y} r="1.8" />
-          ))}
-        </g>
-
-        <g className={s.flowers}>
-          {flowers.map((flower, i) => (
-            <Fragment key={i}>
-              {flower.petals.map((d) => (
-                <path key={d} d={d} />
+          {(['left', 'right'] as const).map((side) => (
+            <g
+              key={side}
+              className={s.vine}
+              transform={side === 'right' ? 'translate(420 0) scale(-1 1)' : undefined}
+            >
+              <Double d={vineStem} />
+              {vineLeaves.map((leaf, i) => (
+                <Fragment key={i}>
+                  <Double d={leaf.outline} />
+                  <path className={s.hatch} d={leaf.rib} />
+                </Fragment>
               ))}
-              <circle className={s.dot} cx={flower.x} cy={flower.y} r="1.8" />
-            </Fragment>
+              <circle className={s.line} cx="64" cy="181" r="4" />
+              <circle className={s.gap} cx="64" cy="181" r="4" />
+            </g>
           ))}
-        </g>
 
-        <g className={s.lotus}>
-          {lotusPetals.map((p, i) => (
-            <Fragment key={i}>
-              <Double d={p.outline} />
-              <path className={s.hatch} d={p.rib} />
-            </Fragment>
+          {(['left', 'right'] as const).map((side) => (
+            <g
+              key={side}
+              className={side === 'left' ? s.fishLeft : s.fishRight}
+              transform={side === 'right' ? 'translate(420 0) scale(-1 1)' : undefined}
+            >
+              <g clipPath="url(#mithila-fish-body)">
+                {fishScales.map((d, i) => (
+                  <path key={i} className={s.hatch} d={d} />
+                ))}
+              </g>
+              {[dorsalFin, ventralFin, fishTail].map((d) => (
+                <Double key={d} d={d} />
+              ))}
+              {[...finHatch, ...tailHatch].map((d) => (
+                <path key={d} className={s.hatch} d={d} />
+              ))}
+              <Double d={fishBody} />
+              <path d="M176 250Q166 272 176 294" />
+              <circle className={s.line} cx="186" cy="266" r="5.5" />
+              <circle className={s.gap} cx="186" cy="266" r="5.5" />
+              <circle className={`${s.dot} ${s.eye}`} cx="187" cy="266" r="2.2" />
+            </g>
           ))}
-          <Double d={lotusBowl} />
-          {lotusDots.map(([x, y], i) => (
-            <circle key={i} className={s.dot} cx={x} cy={y} r="1.6" />
-          ))}
-        </g>
 
-        <g className={s.water}>
-          {water.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
-      </svg>
+          <g className={s.meeting}>
+            {[262, 272, 282].map((y) => (
+              <circle key={y} className={s.dot} cx="210" cy={y} r="1.8" />
+            ))}
+          </g>
+
+          <g className={s.flowers}>
+            {flowers.map((flower, i) => (
+              <Fragment key={i}>
+                {flower.petals.map((d) => (
+                  <path key={d} d={d} />
+                ))}
+                <circle className={s.dot} cx={flower.x} cy={flower.y} r="1.8" />
+              </Fragment>
+            ))}
+          </g>
+
+          <g className={s.lotus}>
+            <g className={s.swaying}>
+              {lotusPetals.map((p, i) => (
+                <Fragment key={i}>
+                  <Double d={p.outline} />
+                  <path className={s.hatch} d={p.rib} />
+                </Fragment>
+              ))}
+            </g>
+            <Double d={lotusBowl} />
+            {lotusDots.map(([x, y], i) => (
+              <circle key={i} className={s.dot} cx={x} cy={y} r="1.6" />
+            ))}
+          </g>
+
+          <g className={s.water} clipPath="url(#mithila-water)">
+            <g className={s.flowing}>
+              {water
+                .flatMap(({ waves }) => waves)
+                .map((d) => (
+                  <path key={d} d={d} />
+                ))}
+            </g>
+          </g>
+        </svg>
+        <Water label="Poke the water" className="top-[83.2%] left-[9.8%] h-[9.6%] w-[80.4%]" />
+      </div>
       <figcaption>{caption}</figcaption>
     </figure>
   );

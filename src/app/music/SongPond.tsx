@@ -1,7 +1,10 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import SoundSwitch from '@/components/SoundSwitch';
+import Water from '@/components/Water';
 import { dorsalFin, finHatch, fishBody, fishScales, fishTail, tailHatch, ventralFin } from '@/lib/mithilaFish';
 import type { Pond, Track } from '@/lib/spotify';
+import { plop } from '@/lib/useSound';
 import LeaveSong from './LeaveSong';
 import s from './SongPond.module.css';
 import { usePlayer } from './usePlayer';
@@ -53,6 +56,7 @@ export default function SongPond({ pond }: { pond: Pond }) {
             </defs>
             <rect width="100%" height="100%" fill="url(#pond-waves)" />
           </svg>
+          <Water label="Poke the pond" className="inset-0" />
           {songs.map((song, i) => (
             <Fish
               // Counting from the oldest keeps every fish in its lane when a new one joins.
@@ -82,11 +86,14 @@ export default function SongPond({ pond }: { pond: Pond }) {
             `${songs.length} ${songs.length === 1 ? 'song' : 'songs'} in the pond`
           )}
         </span>
-        {songs.length > 0 && (
-          <button type="button" className={`${linkButton} shrink-0`} onClick={() => setStill(!still)}>
-            {still ? 'Let them swim' : 'Hold still'}
-          </button>
-        )}
+        <span className="flex shrink-0 flex-wrap justify-end gap-x-4">
+          <SoundSwitch />
+          {songs.length > 0 && (
+            <button type="button" className={linkButton} onClick={() => setStill(!still)}>
+              {still ? 'Let them swim' : 'Hold still'}
+            </button>
+          )}
+        </span>
       </div>
 
       {player.song && (
@@ -126,13 +133,15 @@ function Fish({ song, lane, isNew, isMine, isPlaying, onPoint, onPick }: FishPro
   const look = useMemo(() => {
     const seed = hash(`${song.title} ${song.by}`);
     const seconds = 34 + (seed % 27);
+    const scale = 0.8 + ((seed >> 12) % 50) / 100;
     return {
+      scale,
       pattern: patterns[(seed >> 5) % patterns.length],
       style: {
         color: colors[(seed >> 8) % colors.length],
         // Steps of the golden ratio spread any number of fish evenly.
         '--lane': (lane * 0.618) % 1,
-        '--scale': 0.8 + ((seed >> 12) % 50) / 100,
+        '--scale': scale,
         '--lap': `${seconds}s`,
         '--start': `${-((seed >> 4) % seconds)}s`,
       } as React.CSSProperties,
@@ -145,7 +154,11 @@ function Fish({ song, lane, isNew, isMine, isPlaying, onPoint, onPick }: FishPro
       className={`${s.fish} ${isNew ? s.new : ''} ${isMine ? s.mine : ''} ${isPlaying ? s.playing : ''}`}
       style={look.style}
       aria-label={`Play ${song.title} by ${song.by}${isMine ? ', the song you left' : ''}`}
-      onClick={() => onPick(song)}
+      onClick={() => {
+        // Squared, so that big and small fish sound clearly different.
+        plop(look.scale ** 2);
+        onPick(song);
+      }}
       onPointerEnter={() => onPoint(song)}
       onPointerLeave={() => onPoint()}
       onFocus={() => onPoint(song)}

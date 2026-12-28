@@ -51,6 +51,13 @@
   stroke: none;
 }
 
+/* Hidden while the sun is still, so the painting looks as it was drawn. */
+.memory .light {
+  stroke: var(--color-accent);
+  stroke-width: 1.8;
+  opacity: 0;
+}
+
 .frame rect:last-child {
   opacity: 0.5;
 }
@@ -104,6 +111,86 @@
 
 .color .lotus .dot {
   color: #e7b84d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .turning {
+    transform-origin: 210px 116px;
+    animation: turn 48s linear infinite;
+  }
+
+  .ray {
+    transform-origin: 210px 81px;
+    animation: reach 4s ease-in-out infinite;
+  }
+
+  .light {
+    animation: shine 4s ease-out infinite;
+  }
+
+  /* Long and short rays take turns. */
+  .late .ray,
+  .late .light {
+    animation-delay: -2s;
+  }
+
+  .swaying {
+    transform-origin: 210px 436px;
+    animation: sway 4s ease-in-out infinite alternate;
+  }
+
+  /* One wave is 20 wide, so the end of the loop looks the same as its start. */
+  .flowing {
+    animation: flow 5s linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes reach {
+  0%,
+  55%,
+  100% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(1.28);
+  }
+}
+
+@keyframes shine {
+  0%,
+  12% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes flow {
+  to {
+    transform: translateX(-20px);
+  }
 }
 
 @media (max-width: 820px) {
