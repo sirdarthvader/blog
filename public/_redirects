@@ -1,4 +1,5 @@
 # Retired pages (Dec 2026). Not forced, so a new page at the same URL wins.
+/about                                           / 301
 /blog/arrays-vs-linked-lists                     /blog/ 301
 /blog/building-fluffy-part-1                     /blog/building-fluffy/ 301
 /blog/detecting-cycles-in-graphs                 /blog/ 301

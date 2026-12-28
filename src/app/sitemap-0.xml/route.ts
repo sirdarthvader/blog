@@ -7,7 +7,6 @@ export const dynamic = 'force-static';
 export function GET() {
   const paths = [
     '/',
-    '/about/',
     '/blog/',
     '/library/',
     '/map/',
