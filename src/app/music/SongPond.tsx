@@ -91,7 +91,7 @@ export default function SongPond({ pond }: { pond: Pond }) {
 
       {player.song && (
         <div className="mt-4">
-          <div ref={player.ref} className="min-h-[152px]" />
+          <div key={player.attempt} ref={player.ref} className={player.failed ? 'hidden' : 'min-h-[152px]'} />
           {player.failed && (
             <p>
               Spotify&apos;s player didn&apos;t load. <a href={player.song.url}>Open {player.song.title} on Spotify</a>.
