@@ -31,7 +31,8 @@ export async function fetchLichessGames(username: string, get: Get): Promise<Pla
   });
   // One game per line.
   const lines = (await response.text()).split('\n').filter(Boolean);
-  return toGames(lines.map((line) => JSON.parse(line)), username);
+  // Lichess may send more than it was asked for.
+  return toGames(lines.map((line) => JSON.parse(line)), username).slice(0, MAX_GAMES);
 }
 
 export function toGames(games: LichessGame[], username: string): PlayedGame[] {
