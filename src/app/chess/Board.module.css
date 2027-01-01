@@ -1,0 +1,129 @@
+/* The chessboard: its squares, how pieces slide, and the arrows, rings and marks drawn over it. */
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.squares {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: repeating-conic-gradient(#8f8672 0 25%, #d6cdbb 0 50%) 0 0 / 25% 25%;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+  transition: translate 0.28s ease;
+}
+
+.moved {
+  z-index: 1;
+}
+
+.held {
+  z-index: 2;
+  transition: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hits {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.hits button:enabled {
+  cursor: pointer;
+}
+
+/* Dragging a piece must not scroll the page. The rest of the board still can. */
+.hits button[data-movable] {
+  touch-action: none;
+}
+
+.hits button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.shaft {
+  stroke-dasharray: 1;
+  animation: draw 0.45s ease-out;
+}
+
+.head {
+  animation: fade 0.15s 0.35s ease-out backwards;
+}
+
+.ring,
+.badge {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ring {
+  animation: pulse 1s ease-in-out 3;
+}
+
+.badge {
+  animation: pop 0.35s 0.2s ease-out backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+
+  .shaft,
+  .head,
+  .ring,
+  .badge {
+    animation: none;
+  }
+}

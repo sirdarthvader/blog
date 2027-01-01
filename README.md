@@ -16,6 +16,9 @@ writeups, and older writing I am slowly bringing back from Medium.
   finds the links between pages.
 - **Notes**: evolving idea maps for topics I expect to revisit.
 - **Projects**: small writeups for things I am building or studying.
+- **Chess**: a page that goes over your games with you, and twenty openings to
+  learn. Everything runs in the visitor's browser: Stockfish checks the moves, and
+  games come straight from Chess.com or Lichess.
 - **Medium archive**: older articles that still deserve a home here while I
   decide which ones should become full local posts.
 
@@ -62,6 +65,7 @@ src/content/      posts, notes and projects, with a post's demos in a folder bes
 src/lib/          content loading, page metadata and Spotify data
 netlify/          the Spotify functions, the only code that runs on a server
 design/           Madhubani art kept for later
+public/chess/     Stockfish 19 (GPL v3) and the piece drawings (CC BY-SA 3.0)
 ```
 
 Notes are sorted by their `order` frontmatter value first, then by title. This

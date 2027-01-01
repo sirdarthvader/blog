@@ -6,3 +6,7 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The file names carry Stockfish's version, so they never change.
+/chess/engine/stockfish-*
+  Cache-Control: public, max-age=31536000, immutable

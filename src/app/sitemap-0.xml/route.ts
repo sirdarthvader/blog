@@ -1,3 +1,4 @@
+import { OPENINGS } from '@/lib/chess/openings';
 import { getCollection } from '@/lib/content';
 import { absolute } from '@/lib/site';
 
@@ -8,6 +9,8 @@ export function GET() {
   const paths = [
     '/',
     '/blog/',
+    '/chess/',
+    ...OPENINGS.map(({ id }) => `/chess/openings/${id}/`),
     '/library/',
     '/map/',
     '/music/',

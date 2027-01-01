@@ -4,7 +4,7 @@ const analyticsEnabled =
   process.env.NODE_ENV === 'production' && process.env.PUBLIC_ANALYTICS_DISABLED !== 'true';
 const gaMeasurementId = process.env.PUBLIC_GA_MEASUREMENT_ID;
 
-// Click tracking: tagged links, then every outbound link.
+// Click tracking: tagged links, then every outbound link that isn't marked data-private.
 const trackOutboundLinks = `
 // Links with data-track="event_name" send that event, with data-track-params as its parameters.
 document.addEventListener('click', function(event) {
@@ -16,7 +16,7 @@ document.addEventListener('click', function(event) {
 });
 document.addEventListener('click', function(event) {
   const link = event.target?.closest?.('a[href]');
-  if (!link) return;
+  if (!link || link.hasAttribute('data-private')) return;
   const url = new URL(link.href, window.location.href);
   if (url.hostname === window.location.hostname) return;
   window.trackSiteEvent('outbound_link_click', {

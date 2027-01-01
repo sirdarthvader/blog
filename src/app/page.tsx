@@ -57,6 +57,7 @@ export default function Home() {
           <nav className="mb-9 flex flex-wrap gap-x-5 gap-y-1" aria-label="Pages">
             <a href="/library/">Library</a>
             <a href="/music/">Music</a>
+            <a href="/chess/">Chess</a>
             <a href="/projects/">Projects</a>
           </nav>
 
